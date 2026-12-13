@@ -36,4 +36,9 @@ describe("validateStore", () => {
     expect(validateStore({ storeName: "Ada", whatsappNumber: "12345" }).ok).toBe(false);
     expect(validateStore({ storeName: 42 }).ok).toBe(false);
   });
+
+  it("accepts names of exactly 2 and 60 characters", () => {
+    expect(validateStore({ storeName: "ab" }).ok).toBe(true);
+    expect(validateStore({ storeName: "x".repeat(60) }).ok).toBe(true);
+  });
 });

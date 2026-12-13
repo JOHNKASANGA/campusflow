@@ -40,5 +40,35 @@ describe("initializeTransaction", () => {
     await expect(
       initializeTransaction(input, reply(200, { status: true, data: { authorization_url: "https://evil.test/pay" } })),
     ).rejects.toThrow("Paystack initialize failed");
+    await expect(
+      initializeTransaction(
+        input,
+        reply(200, { status: true, data: { authorization_url: "https://checkout.paystack.com.evil.test/x" } }),
+      ),
+    ).rejects.toThrow("Paystack initialize failed");
+  });
+});
+
+describe("initializeTransaction edge cases", () => {
+  it("rejects a non-JSON response", async () => {
+    const fetchImpl = vi.fn(async () => new Response("<html>bad gateway</html>", { status: 200 }));
+    await expect(initializeTransaction(input, fetchImpl)).rejects.toThrow("Paystack initialize failed");
+  });
+
+  it("sets a 10-second timeout signal on the request", async () => {
+    const spy = vi.spyOn(AbortSignal, "timeout");
+    const fetchImpl = reply(200, { status: true, data: { authorization_url: "https://checkout.paystack.com/x" } });
+    await initializeTransaction(input, fetchImpl);
+    const [, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect(spy).toHaveBeenCalledWith(10_000);
+    expect(init.signal).toBe(spy.mock.results[0].value);
+    spy.mockRestore();
+  });
+
+  it("propagates a timeout as an error", async () => {
+    const fetchImpl = vi.fn(async () => {
+      throw new DOMException("timed out", "TimeoutError");
+    });
+    await expect(initializeTransaction(input, fetchImpl)).rejects.toThrow();
   });
 });

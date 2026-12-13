@@ -60,3 +60,13 @@ describe("addExpense", () => {
     expect(r.error).toBe("Could not save the expense. Try again.");
   });
 });
+
+describe("addExpense without a store", () => {
+  it("sends a vendor with no store to /vendor without writing", async () => {
+    getMyStore.mockResolvedValue(null);
+    await expect(addExpense({}, form({ amount: "10", description: "Gas", entryDate: today }))).rejects.toMatchObject({
+      to: "/vendor",
+    });
+    expect(insert).not.toHaveBeenCalled();
+  });
+});

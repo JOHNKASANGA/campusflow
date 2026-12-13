@@ -83,3 +83,17 @@ describe("listStores", () => {
     expect(await listStores(client)).toEqual([{ id: "s1", store_name: "Ada" }]);
   });
 });
+
+describe("storefront error branches", () => {
+  const failing = { data: null, error: { code: "x" } };
+  const client = (tables: Record<string, unknown>) =>
+    ({ from: (t: string) => query(tables[t] ?? { data: null, error: null }), rpc: vi.fn() }) as unknown as SupabaseClient;
+
+  it("throws generic errors when the store, products or list query fails", async () => {
+    await expect(getStorefront(client({ vendors: failing }), "s1")).rejects.toThrow("Could not load store");
+    await expect(
+      getStorefront(client({ vendors: { data: STORE, error: null }, products: failing }), "s1"),
+    ).rejects.toThrow("Could not load products");
+    await expect(listStores(client({ vendors: failing }))).rejects.toThrow("Could not load stores");
+  });
+});

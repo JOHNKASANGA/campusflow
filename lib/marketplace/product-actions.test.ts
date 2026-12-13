@@ -156,3 +156,19 @@ describe("setProductActive", () => {
     expect(update).toHaveBeenCalledWith({ active: false });
   });
 });
+
+describe("product write failures", () => {
+  it("createProduct returns a generic error and skips the cost insert when the product insert fails", async () => {
+    productInsert.mockReturnValue({ select: () => ({ single: async () => ({ data: null, error: { message: "rls" } }) }) });
+    const r = await createProduct({}, form({ name: "Rice", price: "1500", costPrice: "1000" }));
+    expect(r.error).toBe("Could not save. Try again.");
+    expect(costInsert).not.toHaveBeenCalled();
+  });
+
+  it("updateProduct returns a generic error (no redirect) when the cost upsert fails", async () => {
+    getMyProduct.mockResolvedValue({ id: PID, stock: 0 });
+    costUpsert.mockResolvedValue({ error: { message: "rls" } });
+    const r = await updateProduct({}, form({ id: PID, name: "Rice", price: "2000", costPrice: "1200" }));
+    expect(r.error).toBe("Could not save. Try again.");
+  });
+});

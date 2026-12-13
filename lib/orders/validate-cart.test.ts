@@ -48,3 +48,17 @@ describe("orderErrorMessage", () => {
     expect(orderErrorMessage(undefined)).toBe("Could not create the order. Try again.");
   });
 });
+
+describe("parseCart line cap", () => {
+  it("rejects more than 50 different items", () => {
+    const o: Record<string, string> = { storeId: S };
+    for (let i = 0; i < 51; i++) o[`qty_00000000-0000-4000-8000-${String(i).padStart(12, "0")}`] = "1";
+    expect(parseCart(entries(o))).toEqual({ ok: false, error: "At most 50 different items per order." });
+  });
+
+  it("accepts exactly 50", () => {
+    const o: Record<string, string> = { storeId: S };
+    for (let i = 0; i < 50; i++) o[`qty_00000000-0000-4000-8000-${String(i).padStart(12, "0")}`] = "1";
+    expect(parseCart(entries(o)).ok).toBe(true);
+  });
+});

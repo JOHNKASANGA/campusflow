@@ -60,8 +60,10 @@
 
 - 2026-12-13 F3 (fix pass): security headers, webhook 64 KB cap (raw-byte HMAC), root + global error pages. Verifiers: tests PASS, security PASS, spec PASS; LOWs fixed. Headers and 413 checked on a local production server.
 
+- 2026-12-13 F4 (fix pass): +33 tests (166 total) covering all PLAN 'Tests to add' items; mutation spot-checks all caught. Verifiers: tests PASS, security PASS, spec PASS (2nd round).
+
 ## Current step
-Fix pass — F4 missing tests next, then feature backlog.
+Fix pass done (F1–F4). Next: feature backlog, on the user's choice.
 
 ## Open items
 - User (Supabase dashboard): Auth > URL Configuration — Site URL + Redirect URL <site>/auth/callback (localhost now, Vercel later); min password length 8; review rate limits.

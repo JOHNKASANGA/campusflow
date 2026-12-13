@@ -18,7 +18,7 @@ Deadline: demo on Tue 2026-12-15. Each slice is end-to-end and testable alone.
 ## Follow-ups from audits
 - User (dashboard): Auth > Email min password length 8; enable leaked-password protection; review Auth rate limits; optional CAPTCHA before pilot. Vercel: add PAYSTACK_SECRET_KEY + SUPABASE_SECRET_KEY (Sensitive, Production). Paystack test webhook URL. Supabase Site URL + Redirect URL.
 - [x] DONE (F2) Before live Paystack (split payouts): vendors.paystack_subaccount is publicly readable AND writable by the vendor via direct API (table-level INSERT/UPDATE); restrict with column grants (saveStore upsert sends owner_id, so grant must include it or split insert/update); move to owner-only before live Paystack.
-- Tests to add: listStoreOrders + getLedgerSummary/listRecentExpenses query shape; validateExpense >₦10M / >200 chars / missing date; addExpense with no store; getMyStore (row / null / error), store name boundary 2 and 60 chars; products.ts toProduct (array/object/null cost); updateProduct cost-upsert failure; createProduct product-insert failure; price > ₦10M rejected; storefront error branches (store/products/listStores); getOrder (null/error/embed shapes); paystack non-JSON/timeout; parseCart 50-line cap.
+- [x] DONE (F4) Tests to add: listStoreOrders + getLedgerSummary/listRecentExpenses query shape; validateExpense >₦10M / >200 chars / missing date; addExpense with no store; getMyStore (row / null / error), store name boundary 2 and 60 chars; products.ts toProduct (array/object/null cost); updateProduct cost-upsert failure; createProduct product-insert failure; price > ₦10M rejected; storefront error branches (store/products/listStores); getOrder (null/error/embed shapes); paystack non-JSON/timeout; parseCart 50-line cap.
 - [x] DONE (F2) Later migration: use char_length(btrim(...)) in store_name/full_name checks (whitespace-only names via direct API).
 - [x] DONE (F2) Vendor stock adjustments can take stock negative (app check only): enforce stock >= 0 in DB for adjustment movements only (sale movements may go negative and are flagged needs_attention).
 - [x] DONE (F2) Hardening migration (pre-deploy): revoke all on product_costs from anon; revoke delete/truncate on product_costs from authenticated; column-level UPDATE grant on products (name, price_kobo, low_stock_threshold, active).
@@ -30,7 +30,7 @@ Deadline: demo on Tue 2026-12-15. Each slice is end-to-end and testable alone.
 - /api/health rate limit/cache — accepted for demo, revisit before pilot (see DECISIONS).
 
 - [x] DONE (F3) Security headers in next.config.ts (X-Frame-Options DENY / frame-ancestors, nosniff, Referrer-Policy) — LOW, slice 9 audit.
-- Tests: getOrder vendors mapping (array/object/null); page hides chat link without valid number.
+- [x] DONE (F4) Tests: getOrder vendors mapping (array/object/null); page hides chat link without valid number.
 - RULES bend: orders.getOrder embeds vendors(whatsapp_number) — acceptable, public column.
 
 ## User-reported issues (fix after development is finished — user's instruction)

@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
-import { parsePeriod, periodStart, summarise } from "./summary";
+import { describe, expect, it, vi } from "vitest";
+import { fakeClient } from "@/test/fake-supabase";
+import { getLedgerSummary, listRecentExpenses, parsePeriod, periodStart, summarise } from "./summary";
 
 describe("summarise", () => {
   it("computes profit as sales − cost of goods − expenses − refunds, in kobo", () => {
@@ -41,5 +42,40 @@ describe("parsePeriod", () => {
     expect(parsePeriod("forever")).toBe("30d");
     expect(parsePeriod(["7d"])).toBe("30d");
     expect(parsePeriod(undefined)).toBe("30d");
+  });
+});
+
+describe("getLedgerSummary / listRecentExpenses queries", () => {
+  it("filters by store and period start, and sums the rows", async () => {
+    const { client, calls } = fakeClient({
+      ledger_entries: { data: [{ type: "sale", amount_kobo: 1000 }, { type: "expense", amount_kobo: 300 }] },
+    });
+    const s = await getLedgerSummary(client, "v1", "7d");
+    expect(s.profit).toBe(700);
+    expect(calls.ledger_entries).toContainEqual(["eq", "vendor_id", "v1"]);
+    expect(calls.ledger_entries).toContainEqual(["gte", "entry_date", periodStart("7d")]);
+  });
+
+  it("applies no date filter for all time and throws a generic error on failure", async () => {
+    const ok = fakeClient({ ledger_entries: { data: [] } });
+    await getLedgerSummary(ok.client, "v1", "all");
+    expect(ok.calls.ledger_entries.some((c) => c[0] === "gte")).toBe(false);
+    const bad = fakeClient({ ledger_entries: { error: { code: "x" } } });
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    await expect(getLedgerSummary(bad.client, "v1", "30d")).rejects.toThrow("Could not load figures");
+    spy.mockRestore();
+  });
+
+  it("lists only this store's expenses, newest first, max 10", async () => {
+    const { client, calls } = fakeClient({ ledger_entries: { data: [] } });
+    await listRecentExpenses(client, "v1");
+    expect(calls.ledger_entries).toEqual(
+      expect.arrayContaining([
+        ["eq", "vendor_id", "v1"],
+        ["eq", "type", "expense"],
+        ["order", "entry_date", { ascending: false }],
+        ["limit", 10],
+      ]),
+    );
   });
 });

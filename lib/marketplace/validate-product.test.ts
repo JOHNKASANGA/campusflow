@@ -26,6 +26,13 @@ describe("validateProduct", () => {
   });
 });
 
+describe("validateProduct price ceiling", () => {
+  it("accepts ₦10,000,000 and rejects anything above", () => {
+    expect(validateProduct({ name: "Rice", price: "10000000" })).toMatchObject({ ok: true, data: { priceKobo: 1_000_000_000 } });
+    expect(validateProduct({ name: "Rice", price: "10000000.01" }).ok).toBe(false);
+  });
+});
+
 describe("parseQty", () => {
   it("restock accepts positive whole numbers only", () => {
     expect(parseQty("12", false)).toBe(12);
