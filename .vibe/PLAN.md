@@ -9,18 +9,20 @@ Deadline: demo on Tue 2026-12-15. Each slice is end-to-end and testable alone.
 - [x] 4. Products: add/edit/deactivate products, restock (inventory movement), stock from `product_stock`
 - [x] 5. Storefront: public list of stores and products with stock
 - [x] 6. Checkout: cart → pending order + items (create_order DB fn) → Paystack initialize (test) → redirect; order page
-- [ ] 7. Paystack webhook (adds server-only admin Supabase client): verify signature, recompute total, mark paid, write sale movements + ledger sale/COGS, idempotent
+- [x] 7. Paystack webhook (adds server-only admin Supabase client): verify signature, check paid amount equals the stored order total (from create_order), mark paid, write sale movements + ledger sale/COGS, idempotent
+- [ ] 7b. UI pass: dark modern theme (Paystack-like navy + blue/green accents), shared layout + nav, reusable components, all pages restyled
 - [ ] 8. Vendor dashboard: sales, COGS, expenses (manual entry), profit, low stock
 - [ ] 9. WhatsApp click-to-chat links + deploy to Vercel (pre-deploy gate)
 - [ ] 10. Stretch: pre-orders
 
 ## Follow-ups from audits
 - User (dashboard): Auth > Email min password length 8; review Auth rate limits; optional CAPTCHA before pilot.
-- Slice 7: vendors.paystack_subaccount is publicly readable AND writable by the vendor via direct API (table-level INSERT/UPDATE); restrict with column grants (saveStore upsert sends owner_id, so grant must include it or split insert/update); move to owner-only before live Paystack. Webhook must recompute price from products and cost from product_costs (secret key), reading cost via a lib/marketplace function (module boundary).
+- Before live Paystack (split payouts): vendors.paystack_subaccount is publicly readable AND writable by the vendor via direct API (table-level INSERT/UPDATE); restrict with column grants (saveStore upsert sends owner_id, so grant must include it or split insert/update); move to owner-only before live Paystack.
 - Tests to add: getMyStore (row / null / error), store name boundary 2 and 60 chars; products.ts toProduct (array/object/null cost); updateProduct cost-upsert failure; createProduct product-insert failure; price > ₦10M rejected; storefront error branches (store/products/listStores); getOrder (null/error/embed shapes); paystack non-JSON/timeout; parseCart 50-line cap.
 - Later migration: use char_length(btrim(...)) in store_name/full_name checks (whitespace-only names via direct API).
-- Slice 7 webhook: re-check stock under lock before writing sale movements (pending reservation expires after 15 min; a cancelled or expired order may still be paid — webhook must handle it); vendor adjustments can still take stock negative (app check only) — enforce stock >= 0 in DB.
+- Vendor stock adjustments can take stock negative (app check only): enforce stock >= 0 in DB for adjustment movements only (sale movements may go negative and are flagged needs_attention).
 - Hardening migration (pre-deploy): revoke all on product_costs from anon; revoke delete/truncate on product_costs from authenticated; column-level UPDATE grant on products (name, price_kobo, low_stock_threshold, active).
 - Pending-order hardening (post-demo): cap orders created per customer per 24h (single account can re-create holds every 15 min); pg_advisory_xact_lock on customer before the pending count (parallel requests can exceed the cap).
-- Ask user: add `server-only` package and `import "server-only"` to lib/orders/paystack.ts and the slice-7 admin client.
+- Webhook: reject bodies over ~64 KB (413) before reading (Vercel 4.5 MB limit applies meanwhile).
+- Payments hardening (post-demo): customer can cancel_pending_order then still pay (flagged needs_attention) — restrict or document.
 - Before deploy: optional rate limit/cache on /api/health; add app/vendor/error.tsx and app/store/error.tsx for friendly DB-error pages.

@@ -1,3 +1,5 @@
+import "server-only";
+
 // Server-only Paystack client. Imported only by server actions/route handlers;
 // PAYSTACK_SECRET_KEY has no NEXT_PUBLIC_ prefix, so it is never sent to the browser.
 

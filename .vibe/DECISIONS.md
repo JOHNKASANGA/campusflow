@@ -38,3 +38,9 @@
 - 2026-12-13 Exception to module boundary: read-only PostgREST embeds of display names (vendors.store_name, products.name) in lib/orders/getOrder are allowed. Writes across modules still go through DB functions.
 - 2026-12-13 Storefront stock does not subtract pending reservations (a customer may see "N in stock" then get "Not enough stock"). Accepted for pilot.
 - 2026-12-13 isUuid lives in lib/ids.ts (shared by all modules).
+- 2026-12-13 Payment confirmation in DB function confirm_payment (service_role only), called by the webhook after HMAC-SHA512 verification. Idempotent on order status; amount must equal order total; paid-but-short orders are still marked paid and flagged needs_attention (money was taken).
+- 2026-12-13 Supabase secret key used only in lib/supabase/admin.ts (server-only) by the webhook. User sets SUPABASE_SECRET_KEY and PAYSTACK_SECRET_KEY in Vercel; never in chat.
+- 2026-12-13 Webhook accepts only charge.success, status success, currency NGN, reference cf_<32 hex>. DB error → 500 (Paystack retries); everything else → 200.
+- 2026-12-13 Deployed early to Vercel (user approved): https://campusflow-six-opal.vercel.app, region lhr1.
+- 2026-12-13 Webhook checks the paid amount against the order's stored total (snapshot from create_order), not a recompute at payment time, so a price change between checkout and payment cannot reject a valid payment.
+- 2026-12-13 confirm_payment flags (needs_attention) amount mismatches (order stays unpaid) and COGS beyond int4 (no wrong COGS written). Missing PAYSTACK_SECRET_KEY → webhook 500 + log so Paystack retries after the env var is fixed.

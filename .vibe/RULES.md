@@ -30,13 +30,13 @@
 
 ## Security (non-negotiable)
 - Secrets only in env vars; `.env*` gitignored; `.env.example` committed.
-- `SUPABASE_SECRET_KEY` and `PAYSTACK_SECRET_KEY` are server-only: never in a `NEXT_PUBLIC_` var, never imported into a client component.
+- `SUPABASE_SECRET_KEY` and `PAYSTACK_SECRET_KEY` are server-only: never in a `NEXT_PUBLIC_` var, never imported into a client component. Files that read them start with `import "server-only"` (stubbed in vitest via test/server-only-stub.ts).
 - Validate and sanitise every external input on the server side.
 - Parameterised queries only (Supabase query builder); no string-built SQL.
 - Auth checked server side on every protected page, action and route.
 - RLS enabled on every table; new tables ship with policies in the same migration.
 - Sale/COGS ledger entries, sale stock movements and order status changes are written only by the server (webhook) with the secret key.
-- Webhook verifies Paystack signature (HMAC SHA512) and recomputes order total from `products` before marking paid. Idempotent on `paystack_reference`.
+- Order totals are computed only by create_order from `products` (never from the client). The webhook verifies the Paystack signature (HMAC SHA512) and confirm_payment requires the paid amount to equal that stored total. Idempotent on order status / `paystack_reference`.
 - Errors shown to users carry no stack traces or internals.
 - Pin dependency versions; run `npm audit`.
 

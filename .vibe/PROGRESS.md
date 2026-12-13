@@ -34,8 +34,14 @@
 
 - 2026-12-13: Slice 6 (checkout) done — round 2: test-runner, security-auditor, spec-reviewer PASS. 84 tests. Live: anon refused on create_order and cancel_pending_order.
 
+- 2026-12-13: Vercel project campusflow (team omaji2007-7360s-projects, prj_wkf561Abbl1UATDeFOshRN2FyzJh) created from GitHub, Node 22, functions in lhr1. Public env vars set (Supabase URL, publishable key, NEXT_PUBLIC_SITE_URL=https://campusflow-six-opal.vercel.app). First production deploy READY; /api/health {db:ok} live. Workspace cannot reach vercel.app directly; use Vercel MCP web_fetch.
+- 2026-12-13: server-only package added (user approved). Migration 20261213152330: orders.needs_attention; confirm_payment(reference, amount) SECURITY DEFINER, service_role only. Live rolled-back test: customer/anon denied; wrong amount → amount_mismatch (stays pending); unknown → not_found; paid → stock 5→3, ledger sale 300000 + cogs 200000; repeat → already_paid; shortage → paid + needs_attention, stock -1.
+
+- 2026-12-13: Slice 7 (webhook) done — rounds: test-runner PASS r1; security PASS r1+r2; spec FAIL r1 (docs, rpc in route, silent COGS cap, missing-key 401) → fixed (migration 20261213152725, confirmPayment in lib, 500+log on missing key) → PASS r3. 98 tests. Proxy skips the webhook route.
+- 2026-12-13: User wants a better UI: dark modern, Paystack-like palette, all pages (overrides the default barebones preference for this project).
+
 ## Current step
-Slice 7 (payment webhook) — planning.
+Slice 7b (UI pass) — planning.
 
 ## Open items
 - User (Supabase dashboard): Auth > URL Configuration — Site URL + Redirect URL <site>/auth/callback (localhost now, Vercel later); min password length 8; review rate limits.
