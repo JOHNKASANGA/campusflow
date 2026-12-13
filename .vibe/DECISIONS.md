@@ -27,3 +27,5 @@
 - 2026-12-13 Stock corrections below zero refused in the app (not yet enforced in DB; a race could still go negative — acceptable for pilot).
 - 2026-12-13 Cost price in owner-only product_costs table (1:1 with products); webhook will read it with the secret key for COGS.
 - 2026-12-13 Price must be 1..1,000,000,000 kobo (Paystack cannot charge ₦0).
+- 2026-12-13 Public stock via SECURITY DEFINER fn storefront_stock (returns only product_id+stock for active products); movements stay owner-only. Supabase advisor WARN for this fn is accepted.
+- 2026-12-13 Unknown store/product pages: notFound() inside Suspense streams a 404 page with noindex but HTTP 200 (Cache Components streaming, per Next docs). Accepted.

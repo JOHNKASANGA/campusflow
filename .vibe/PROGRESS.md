@@ -21,8 +21,14 @@
 
 - 2026-12-13: Slice 4 (products) done — 3 rounds; final test-runner, security-auditor, spec-reviewer PASS. Migration 20261213101922 bounds low_stock_threshold. 64 tests.
 
+- 2026-12-13: Migration 20261213102100: inventory_movements readable by owner only; public stock via storefront_stock(uuid[]) security definer fn (active products only, ≤500 ids). Live rolled-back test: anon/customer read 0 movements; owner reads own; fn returns stock for active products only. Advisor: 2 WARN (intended, anon/authenticated can execute storefront_stock).
+
+- Note: getStorefront selects vendors.whatsapp_number (not rendered) as prep for slice 9 wa.me links.
+
+- 2026-12-13: Slice 5 (storefront) done — test-runner, security-auditor, spec-reviewer PASS round 1. 69 tests.
+
 ## Current step
-Slice 5 (storefront) — planning.
+Slice 6 (checkout) — planning.
 
 ## Open items
 - User (Supabase dashboard): Auth > URL Configuration — Site URL + Redirect URL <site>/auth/callback (localhost now, Vercel later); min password length 8; review rate limits.

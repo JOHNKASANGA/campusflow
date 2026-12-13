@@ -6,6 +6,7 @@ export default function Home() {
       <h1 className="text-2xl">CampusFlow</h1>
       <p>Run and grow your campus business.</p>
       <div className="flex gap-4">
+        <Link href="/store" className="underline">Browse stores</Link>
         <Link href="/signup" className="underline">Sign up</Link>
         <Link href="/login" className="underline">Log in</Link>
         <Link href="/vendor" className="underline">Vendor dashboard</Link>
