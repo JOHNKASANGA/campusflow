@@ -44,6 +44,8 @@
 
 - 2026-12-13: Slice 7b (UI) done — test-runner PASS; spec FAIL r1 (copy overpromised, contrast, cost ₦0.00) → fixed → PASS r2. Themed 404 added.
 
+- 2026-12-13: User confirmed the live site is public (no Vercel login wall) and signup page renders on iPhone. User wants reported issues logged, not fixed, until development is finished.
+
 ## Current step
 Slice 8 (vendor dashboard) — planning.
 

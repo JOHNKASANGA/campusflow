@@ -26,3 +26,6 @@ Deadline: demo on Tue 2026-12-15. Each slice is end-to-end and testable alone.
 - Webhook: reject bodies over ~64 KB (413) before reading (Vercel 4.5 MB limit applies meanwhile).
 - Payments hardening (post-demo): customer can cancel_pending_order then still pay (flagged needs_attention) — restrict or document.
 - Before deploy: optional rate limit/cache on /api/health; add app/vendor/error.tsx and app/store/error.tsx for friendly DB-error pages.
+
+## User-reported issues (fix after development is finished — user's instruction)
+- 2026-12-13 Nav always shows "Log in" even when logged in (nav is static by design for prerendering; needs a session-aware nav part inside <Suspense> with Log out / Dashboard).
