@@ -46,3 +46,6 @@
 - 2026-12-13 confirm_payment flags (needs_attention) amount mismatches (order stays unpaid) and COGS beyond int4 (no wrong COGS written). Missing PAYSTACK_SECRET_KEY → webhook 500 + log so Paystack retries after the env var is fixed.
 - 2026-12-13 UI design system: dark navy theme with one blue accent; green/amber/red only for status; DM Sans; all colours from @theme tokens in app/globals.css; shared class strings in app/ui/styles.ts (no UI library). Overrides the default barebones-styling preference at the user's request.
 - 2026-12-13 Nav is static (no session read) to keep pages prerenderable; 'Log in' always shows.
+- 2026-12-13 Profit = sales − COGS − expenses − refunds, summed in the app from ledger_entries (≤10,000 rows per query; move to a DB aggregate if a vendor exceeds that). Periods use UTC dates (entry_date default current_date); Lagos is UTC+1, so 'Today' can be off by an hour around midnight — accepted.
+- 2026-12-13 Vendor order list shows paid, delivered and any needs_attention orders; abandoned pending/cancelled checkouts are hidden. Vendors cannot yet see the customer's name/phone (profiles are own-row only) — see PLAN issues.
+- 2026-12-13 A paid order flagged needs_attention (paid when stock ran out) can still be marked delivered — the vendor decides after restocking or contacting the customer.

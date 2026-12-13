@@ -29,4 +29,11 @@ describe("formatNaira / koboToInput", () => {
     expect(formatNaira(5)).toBe("₦0.05");
     expect(koboToInput(150050)).toBe("1500.50");
   });
+
+  it("formats negative amounts (e.g. a loss) with the sign in front", () => {
+    expect(formatNaira(-2550)).toBe("−₦25.50");
+    expect(formatNaira(-500)).toBe("−₦5.00");
+    expect(formatNaira(-123456789)).toBe("−₦1,234,567.89");
+    expect(formatNaira(0)).toBe("₦0.00");
+  });
 });

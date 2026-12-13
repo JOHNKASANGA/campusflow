@@ -11,21 +11,23 @@ Deadline: demo on Tue 2026-12-15. Each slice is end-to-end and testable alone.
 - [x] 6. Checkout: cart → pending order + items (create_order DB fn) → Paystack initialize (test) → redirect; order page
 - [x] 7. Paystack webhook (adds server-only admin Supabase client): verify signature, check paid amount equals the stored order total (from create_order), mark paid, write sale movements + ledger sale/COGS, idempotent
 - [x] 7b. UI pass: dark modern theme (Paystack-like navy + blue/green accents), shared layout + nav, reusable components, all pages restyled
-- [ ] 8. Vendor dashboard: sales, COGS, expenses (manual entry), profit, low stock
+- [x] 8. Vendor dashboard: sales, COGS, expenses (manual entry), profit, low stock
 - [ ] 9. WhatsApp click-to-chat links + deploy to Vercel (pre-deploy gate)
 - [ ] 10. Stretch: pre-orders
 
 ## Follow-ups from audits
 - User (dashboard): Auth > Email min password length 8; review Auth rate limits; optional CAPTCHA before pilot.
 - Before live Paystack (split payouts): vendors.paystack_subaccount is publicly readable AND writable by the vendor via direct API (table-level INSERT/UPDATE); restrict with column grants (saveStore upsert sends owner_id, so grant must include it or split insert/update); move to owner-only before live Paystack.
-- Tests to add: getMyStore (row / null / error), store name boundary 2 and 60 chars; products.ts toProduct (array/object/null cost); updateProduct cost-upsert failure; createProduct product-insert failure; price > ₦10M rejected; storefront error branches (store/products/listStores); getOrder (null/error/embed shapes); paystack non-JSON/timeout; parseCart 50-line cap.
+- Tests to add: listStoreOrders + getLedgerSummary/listRecentExpenses query shape; validateExpense >₦10M / >200 chars / missing date; addExpense with no store; getMyStore (row / null / error), store name boundary 2 and 60 chars; products.ts toProduct (array/object/null cost); updateProduct cost-upsert failure; createProduct product-insert failure; price > ₦10M rejected; storefront error branches (store/products/listStores); getOrder (null/error/embed shapes); paystack non-JSON/timeout; parseCart 50-line cap.
 - Later migration: use char_length(btrim(...)) in store_name/full_name checks (whitespace-only names via direct API).
 - Vendor stock adjustments can take stock negative (app check only): enforce stock >= 0 in DB for adjustment movements only (sale movements may go negative and are flagged needs_attention).
 - Hardening migration (pre-deploy): revoke all on product_costs from anon; revoke delete/truncate on product_costs from authenticated; column-level UPDATE grant on products (name, price_kobo, low_stock_threshold, active).
 - Pending-order hardening (post-demo): cap orders created per customer per 24h (single account can re-create holds every 15 min); pg_advisory_xact_lock on customer before the pending count (parallel requests can exceed the cap).
 - Webhook: reject bodies over ~64 KB (413) before reading (Vercel 4.5 MB limit applies meanwhile).
 - Payments hardening (post-demo): customer can cancel_pending_order then still pay (flagged needs_attention) — restrict or document.
+- Ledger hardening: vendor expense insert via direct API can set ref_order_id / created_at and far-off entry_date — add `ref_order_id is null` to the insert policy or column grants.
 - Before deploy: optional rate limit/cache on /api/health; add app/vendor/error.tsx and app/store/error.tsx for friendly DB-error pages.
 
 ## User-reported issues (fix after development is finished — user's instruction)
 - 2026-12-13 Nav always shows "Log in" even when logged in (nav is static by design for prerendering; needs a session-aware nav part inside <Suspense> with Log out / Dashboard).
+- 2026-12-13 (found while building slice 8) Vendors can't see who ordered: no customer name/phone on vendor orders (profiles RLS is own-row only). Needs a vendor-scoped view or a contact snapshot on the order before real deliveries.

@@ -46,8 +46,12 @@
 
 - 2026-12-13: User confirmed the live site is public (no Vercel login wall) and signup page renders on iPhone. User wants reported issues logged, not fixed, until development is finished.
 
+- 2026-12-13: Slice 8: migration 20261213154411 (fulfil_order owner-only paid→fulfilled; ledger amount ≤1e9, description ≤200). lib/ledger (summary, validate-expense, addExpense), lib/orders/vendor-orders + markDelivered; /vendor dashboard (period tabs, Sales/COGS/Expenses/Profit, orders with needs_attention + Mark delivered, running low, expenses, store settings). Live rolled-back test: customer/other vendor cannot fulfil; owner can once; vendor ledgers isolated; fake sale and other-store expense denied. REST .or filter OK; anon fulfil_order 401.
+
+- 2026-12-13: Slice 8 done — test-runner PASS, security PASS, spec FAIL r1 (negative naira format, refunds text, log) → fixed → PASS r2. 113 tests.
+
 ## Current step
-Slice 8 (vendor dashboard) — planning.
+Slice 9 (WhatsApp links + pre-deploy gate) — planning.
 
 ## Open items
 - User (Supabase dashboard): Auth > URL Configuration — Site URL + Redirect URL <site>/auth/callback (localhost now, Vercel later); min password length 8; review rate limits.

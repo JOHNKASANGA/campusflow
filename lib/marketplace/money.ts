@@ -12,11 +12,13 @@ export function nairaToKobo(raw: string): number | null {
   return kobo <= MAX_KOBO ? kobo : null;
 }
 
-// 150050 → "₦1,500.50"
+// 150050 → "₦1,500.50"; -2550 → "−₦25.50" (sign handled separately so negatives format correctly)
 export function formatNaira(kobo: number): string {
-  const whole = Math.floor(kobo / 100);
-  const frac = String(kobo % 100).padStart(2, "0");
-  return `₦${whole.toLocaleString("en-NG")}.${frac}`;
+  const sign = kobo < 0 ? "−" : "";
+  const abs = Math.abs(kobo);
+  const whole = Math.floor(abs / 100);
+  const frac = String(abs % 100).padStart(2, "0");
+  return `${sign}₦${whole.toLocaleString("en-NG")}.${frac}`;
 }
 
 // 150050 → "1500.50" (for pre-filling edit forms)

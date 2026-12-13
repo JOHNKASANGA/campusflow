@@ -30,3 +30,9 @@ Format per entry:
 - Root cause: create_order had no per-customer limit; checkout created the order before checking the Paystack key and never released failed orders.
 - Fix: migration 20261213151812 — max 3 unpaid orders per customer, 15-min hold, malformed items → invalid_items, cancel_pending_order(); checkout checks the key first and cancels on Paystack failure.
 - Lesson: anything that reserves a shared resource needs a per-user cap, an expiry, and a release path on failure.
+
+## 2026-12-13 slice 8
+- Symptom: spec review — formatNaira(-2550) printed "₦-26.-50".
+- Root cause: Math.floor and % on negative numbers; negatives first became possible with dashboard profit.
+- Fix: format the absolute value and prefix the sign; tests for negatives.
+- Lesson: money formatters must be tested with negative and zero values.

@@ -41,6 +41,7 @@
 - Pin dependency versions; run `npm audit`.
 
 ## Lessons (appended from ERRORS.md)
+- Money formatters must be tested with negative and zero values.
 - Anything that reserves a shared resource needs a per-user cap, an expiry, and a release path on failure.
 - Confidential fields never live on a publicly readable table; use a separate owner-only table (e.g. product_costs).
 - Bound every numeric column in the DB (CHECK), not just in app validation.
