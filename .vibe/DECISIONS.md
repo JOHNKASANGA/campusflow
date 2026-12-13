@@ -12,3 +12,7 @@
 - 2026-12-11 Paystack test mode for demo; live needs CAC registration.
 - 2026-12-11 WhatsApp: free wa.me click-to-chat for pilot; Cloud API (utility templates) later.
 - 2026-12-11 Supabase region eu-west-2 (London), closest available to Lagos.
+- 2026-12-13 Admin (secret-key) Supabase client deferred to slice 7: nothing needs it before the webhook; less secret-key surface.
+- 2026-12-13 Google font removed, system font stack used: workspace blocks fonts.googleapis.com; barebones; one less external request.
+- 2026-12-13 @types/node pinned to 22.x: matches Node 22 runtime; required by vitest peer deps.
+- 2026-12-13 All dependency versions pinned exactly (scaffold ranges replaced with installed versions).

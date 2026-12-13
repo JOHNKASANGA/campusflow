@@ -3,9 +3,9 @@
 ## Commands
 - install: `npm install`
 - run: `npm run dev`
-- test: `npm test` (to be added in slice 1)
+- test: `npm test` (vitest; tests sit next to the file as `*.test.ts`)
 - lint: `npm run lint`
-- typecheck: `npx tsc --noEmit`
+- typecheck: `npx tsc --noEmit` (run after `npm run build`; it generates route/layout types)
 - build: `npm run build`
 
 ## Conventions
@@ -15,6 +15,7 @@
   - `lib/<module>/` data functions per module: `marketplace`, `orders`, `ledger`
   - Pages call module functions; a module never queries another module's tables directly.
   - `supabase/migrations/` every schema change as SQL, committed.
+  - App-wide utilities that belong to no module (e.g. `lib/health.ts`) sit directly in `lib/`.
 - Next.js version in this repo differs from older docs: read `node_modules/next/dist/docs/` before using an API.
 - Money is integer kobo everywhere. Never floats.
 - Stock is never stored; it is `SUM(inventory_movements.qty_change)` (view `product_stock`).
@@ -36,3 +37,5 @@
 - Pin dependency versions; run `npm audit`.
 
 ## Lessons (appended from ERRORS.md)
+- An RLS UPDATE policy limits rows, not columns. Use column-level GRANTs for fields users must not change (role, status, amounts).
+- vitest hooks: use block bodies; a function returned from beforeEach runs as teardown.
