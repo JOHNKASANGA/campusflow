@@ -12,7 +12,10 @@
 - Folder structure (modular monolith):
   - `app/store/` customer pages, `app/vendor/` vendor pages, `app/api/` route handlers
   - `lib/supabase/` Supabase clients (browser, server, admin)
-  - `lib/<module>/` data functions per module: `marketplace`, `orders`, `ledger`
+  - `lib/<module>/` data functions per module: `auth`, `marketplace`, `orders`, `ledger`
+  - Auth pages sit at the app root: `app/login`, `app/signup`, `app/auth/callback`.
+  - Every protected page/action calls `requireUser`/`requireVendor` (lib/auth/session.ts); `proxy.ts` is only the first layer.
+  - Cache Components is on: runtime data (cookies, searchParams, auth) must be read inside `<Suspense>`.
   - Pages call module functions; a module never queries another module's tables directly.
   - `supabase/migrations/` every schema change as SQL, committed.
   - App-wide utilities that belong to no module (e.g. `lib/health.ts`) sit directly in `lib/`.

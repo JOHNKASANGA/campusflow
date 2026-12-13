@@ -1,9 +1,7 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { getPublicSupabaseEnv } from "./env";
 
 describe("getPublicSupabaseEnv", () => {
-  afterEach(() => vi.unstubAllEnvs());
-
   it("returns url and key when both are set", () => {
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://x.supabase.co");
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_x");

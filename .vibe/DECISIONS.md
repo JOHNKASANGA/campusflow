@@ -16,3 +16,7 @@
 - 2026-12-13 Google font removed, system font stack used: workspace blocks fonts.googleapis.com; barebones; one less external request.
 - 2026-12-13 @types/node pinned to 22.x: matches Node 22 runtime; required by vitest peer deps.
 - 2026-12-13 All dependency versions pinned exactly (scaffold ranges replaced with installed versions).
+- 2026-12-13 Email confirmation kept on (user choice): adds /auth/callback (code exchange) and NEXT_PUBLIC_SITE_URL; Supabase Auth Redirect URLs must include <site>/auth/callback.
+- 2026-12-13 Hand-written validation (lib/auth/validate.ts) instead of zod: no new dependency.
+- 2026-12-13 Two-layer /vendor guard: proxy redirect + requireVendor in every page/action. Role is read from profiles, never from user_metadata/JWT.
+- 2026-12-13 lib/auth is a module.

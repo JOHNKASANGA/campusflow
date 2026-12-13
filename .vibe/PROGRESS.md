@@ -7,8 +7,13 @@
 
 - 2026-12-13: Migration 20261213095605 applied: authenticated has UPDATE on profiles (full_name, phone) only; role UPDATE = false; order insert blocks prefilled payment fields. Security advisor: 0 issues. Slice 1 ticked.
 
+- 2026-12-13: supabase.co now reachable from workspace; /api/health returns {db:"ok"} live.
+
+- 2026-12-13: Slice 2 (auth) done — 3 verify rounds; final: test-runner, security-auditor, spec-reviewer all PASS. 33 tests. Live: /vendor guard, callback failure path, generic login error, role=admin rejected.
+
 ## Current step
-Slice 2 (auth) — planning.
+Slice 3 (vendor store setup) — planning.
 
 ## Open items
-- Live /api/health happy path not verifiable from the workspace (supabase.co blocked); verify after user allows the host in claude.ai Settings > Capabilities, or on Vercel.
+- User (Supabase dashboard): Auth > URL Configuration — Site URL + Redirect URL <site>/auth/callback (localhost now, Vercel later); min password length 8; review rate limits.
+- Real signup → email → callback flow not yet tested end-to-end (needs a real inbox).
