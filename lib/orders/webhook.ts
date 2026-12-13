@@ -4,9 +4,9 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 // Paystack signs each webhook body with HMAC-SHA512 using the secret key and sends the hex
 // digest in the x-paystack-signature header. Compared in constant time so the signature
 // cannot be guessed byte by byte from response timing.
-export function verifyPaystackSignature(rawBody: string, signature: string | null, secret: string): boolean {
+export function verifyPaystackSignature(rawBody: string | Buffer, signature: string | null, secret: string): boolean {
   if (!signature || !secret || !/^[0-9a-f]{128}$/i.test(signature)) return false;
-  const expected = createHmac("sha512", secret).update(rawBody, "utf8").digest();
+  const expected = createHmac("sha512", secret).update(rawBody).digest();
   return timingSafeEqual(expected, Buffer.from(signature, "hex"));
 }
 
@@ -36,4 +36,27 @@ export async function confirmPayment(supabase: RpcClient, charge: ChargeSuccess)
   });
   if (error) throw new Error(error.code ?? "rpc error");
   return data as ConfirmResult;
+}
+
+// Paystack events are a few KB. Read at most maxBytes so a huge body can't tie up the function;
+// returns null when the body is larger (checked by Content-Length first, then while streaming).
+// Returns the exact bytes so the signature is checked over what Paystack signed.
+export async function readBodyCapped(request: Request, maxBytes: number): Promise<Buffer | null> {
+  const declared = Number(request.headers.get("content-length"));
+  if (Number.isFinite(declared) && declared > maxBytes) return null;
+  if (!request.body) return Buffer.alloc(0);
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks);
 }

@@ -58,8 +58,10 @@
 
 - 2026-12-13 F2 (fix pass): migrations fix_pass_db_hardening + _b applied; live rolled-back tests passed (grants, trigger owner/foreign, btrim, ledger window, checkout, 24h cap, upsert path). Verifiers: tests PASS, security PASS, spec PASS; LOWs fixed in _b. 127 tests.
 
+- 2026-12-13 F3 (fix pass): security headers, webhook 64 KB cap (raw-byte HMAC), root + global error pages. Verifiers: tests PASS, security PASS, spec PASS; LOWs fixed. Headers and 413 checked on a local production server.
+
 ## Current step
-Fix pass — F3 app hardening (security headers, webhook body limit, error pages) next.
+Fix pass — F4 missing tests next, then feature backlog.
 
 ## Open items
 - User (Supabase dashboard): Auth > URL Configuration — Site URL + Redirect URL <site>/auth/callback (localhost now, Vercel later); min password length 8; review rate limits.

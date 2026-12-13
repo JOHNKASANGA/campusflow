@@ -23,12 +23,13 @@ Deadline: demo on Tue 2026-12-15. Each slice is end-to-end and testable alone.
 - [x] DONE (F2) Vendor stock adjustments can take stock negative (app check only): enforce stock >= 0 in DB for adjustment movements only (sale movements may go negative and are flagged needs_attention).
 - [x] DONE (F2) Hardening migration (pre-deploy): revoke all on product_costs from anon; revoke delete/truncate on product_costs from authenticated; column-level UPDATE grant on products (name, price_kobo, low_stock_threshold, active).
 - [x] DONE (F2) Pending-order hardening (post-demo): cap orders created per customer per 24h (single account can re-create holds every 15 min); pg_advisory_xact_lock on customer before the pending count (parallel requests can exceed the cap).
-- Webhook: reject bodies over ~64 KB (413) before reading (Vercel 4.5 MB limit applies meanwhile).
+- [x] DONE (F3) Webhook: reject bodies over ~64 KB (413) before reading (Vercel 4.5 MB limit applies meanwhile).
 - Payments hardening (post-demo): customer can cancel_pending_order then still pay (flagged needs_attention) — restrict or document.
 - [x] DONE (F2) Ledger hardening: vendor expense insert via direct API can set ref_order_id / created_at and far-off entry_date — add `ref_order_id is null` to the insert policy or column grants.
-- Before deploy: optional rate limit/cache on /api/health; add app/vendor/error.tsx and app/store/error.tsx for friendly DB-error pages.
+- [x] DONE (F3) friendly error pages: root app/error.tsx + app/global-error.tsx.
+- /api/health rate limit/cache — accepted for demo, revisit before pilot (see DECISIONS).
 
-- Security headers in next.config.ts (X-Frame-Options DENY / frame-ancestors, nosniff, Referrer-Policy) — LOW, slice 9 audit.
+- [x] DONE (F3) Security headers in next.config.ts (X-Frame-Options DENY / frame-ancestors, nosniff, Referrer-Policy) — LOW, slice 9 audit.
 - Tests: getOrder vendors mapping (array/object/null); page hides chat link without valid number.
 - RULES bend: orders.getOrder embeds vendors(whatsapp_number) — acceptable, public column.
 

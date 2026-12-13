@@ -78,3 +78,63 @@ describe("POST /api/paystack/webhook", () => {
     expect(console.error).toHaveBeenCalledWith("confirm_payment:", "amount_mismatch", REF);
   });
 });
+
+describe("webhook body size limit", () => {
+  it("rejects a body over 64 KB with 413 before verifying or touching the database", async () => {
+    const big = JSON.stringify({ ...charge, pad: "x".repeat(70 * 1024) });
+    const res = await POST(req(big));
+    expect(res.status).toBe(413);
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("rejects a declared Content-Length over the limit without reading the body", async () => {
+    const r = new Request("http://localhost/api/paystack/webhook", {
+      method: "POST",
+      body: "{}",
+      headers: { "content-length": String(10 * 1024 * 1024) },
+    });
+    expect((await POST(r)).status).toBe(413);
+  });
+
+  it("still accepts a normal signed event containing non-ASCII text", async () => {
+    const res = await POST(req({ ...charge, data: { ...charge.data, customer: { name: "Adé Ọlá ₦" } } }));
+    expect(res.status).toBe(200);
+    expect(rpc).toHaveBeenCalledOnce();
+  });
+});
+
+describe("webhook body size boundaries", () => {
+  function sized(n: number) {
+    // a valid JSON body of exactly n bytes
+    const base = JSON.stringify({ ...charge, pad: "" });
+    return JSON.stringify({ ...charge, pad: "x".repeat(n - base.length) });
+  }
+
+  it("accepts a body of exactly 64 KB and rejects one byte more", async () => {
+    const ok = sized(64 * 1024);
+    expect(Buffer.byteLength(ok)).toBe(65536);
+    expect((await POST(req(ok))).status).toBe(200);
+    expect((await POST(req(sized(64 * 1024 + 1)))).status).toBe(413);
+  });
+
+  it("enforces the cap while streaming even when Content-Length understates the size", async () => {
+    const big = sized(70 * 1024);
+    const r = new Request("http://localhost/api/paystack/webhook", {
+      method: "POST",
+      body: big,
+      headers: { "content-length": "10" },
+    });
+    expect((await POST(r)).status).toBe(413);
+  });
+
+  it("ignores a non-numeric Content-Length and still reads (signed body accepted)", async () => {
+    const raw = JSON.stringify(charge);
+    const sig = createHmac("sha512", SECRET).update(raw).digest("hex");
+    const r = new Request("http://localhost/api/paystack/webhook", {
+      method: "POST",
+      body: raw,
+      headers: { "content-length": "abc", "x-paystack-signature": sig },
+    });
+    expect((await POST(r)).status).toBe(200);
+  });
+});
