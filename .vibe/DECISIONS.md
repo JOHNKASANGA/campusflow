@@ -44,3 +44,5 @@
 - 2026-12-13 Deployed early to Vercel (user approved): https://campusflow-six-opal.vercel.app, region lhr1.
 - 2026-12-13 Webhook checks the paid amount against the order's stored total (snapshot from create_order), not a recompute at payment time, so a price change between checkout and payment cannot reject a valid payment.
 - 2026-12-13 confirm_payment flags (needs_attention) amount mismatches (order stays unpaid) and COGS beyond int4 (no wrong COGS written). Missing PAYSTACK_SECRET_KEY → webhook 500 + log so Paystack retries after the env var is fixed.
+- 2026-12-13 UI design system: dark navy theme with one blue accent; green/amber/red only for status; DM Sans; all colours from @theme tokens in app/globals.css; shared class strings in app/ui/styles.ts (no UI library). Overrides the default barebones-styling preference at the user's request.
+- 2026-12-13 Nav is static (no session read) to keep pages prerenderable; 'Log in' always shows.

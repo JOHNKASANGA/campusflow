@@ -10,7 +10,7 @@ Deadline: demo on Tue 2026-12-15. Each slice is end-to-end and testable alone.
 - [x] 5. Storefront: public list of stores and products with stock
 - [x] 6. Checkout: cart → pending order + items (create_order DB fn) → Paystack initialize (test) → redirect; order page
 - [x] 7. Paystack webhook (adds server-only admin Supabase client): verify signature, check paid amount equals the stored order total (from create_order), mark paid, write sale movements + ledger sale/COGS, idempotent
-- [ ] 7b. UI pass: dark modern theme (Paystack-like navy + blue/green accents), shared layout + nav, reusable components, all pages restyled
+- [x] 7b. UI pass: dark modern theme (Paystack-like navy + blue/green accents), shared layout + nav, reusable components, all pages restyled
 - [ ] 8. Vendor dashboard: sales, COGS, expenses (manual entry), profit, low stock
 - [ ] 9. WhatsApp click-to-chat links + deploy to Vercel (pre-deploy gate)
 - [ ] 10. Stretch: pre-orders

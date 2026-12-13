@@ -24,7 +24,7 @@
 - Money is integer kobo everywhere. Never floats.
 - Stock is never stored; it is `SUM(inventory_movements.qty_change)` (view `product_stock`).
 - No new dependency without asking the user. Install with `--save-exact`.
-- Barebones: plain Tailwind utility classes, no UI libraries, no extra state libraries.
+- UI: Tailwind only, no UI libraries. Use tokens from app/globals.css (@theme) and classes from app/ui/styles.ts; no ad-hoc colours.
 - Small functions, typed.
 - User is building along: explain each part in 1–3 lines; let the user write core logic when asked.
 

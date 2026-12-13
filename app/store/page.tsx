@@ -2,15 +2,26 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { listStores } from "@/lib/marketplace/storefront";
+import { ui } from "@/app/ui/styles";
 
 async function StoreList() {
   const stores = await listStores(await createClient());
-  if (stores.length === 0) return <p>No stores yet.</p>;
+  if (stores.length === 0) {
+    return (
+      <div className={`${ui.card} flex flex-col gap-3`}>
+        <p>No stores yet.</p>
+        <Link href="/signup" className={ui.link}>Be the first to open one →</Link>
+      </div>
+    );
+  }
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="grid gap-3 sm:grid-cols-2">
       {stores.map((s) => (
         <li key={s.id}>
-          <Link href={`/store/${s.id}`} className="underline">{s.store_name}</Link>
+          <Link href={`/store/${s.id}`} className={`${ui.card} flex items-center justify-between gap-3 hover:border-accent`}>
+            <span className="font-medium">{s.store_name}</span>
+            <span className="text-accent" aria-hidden>→</span>
+          </Link>
         </li>
       ))}
     </ul>
@@ -19,12 +30,12 @@ async function StoreList() {
 
 export default function StoresPage() {
   return (
-    <main className="max-w-xl mx-auto p-6 flex flex-col gap-4">
-      <div className="flex justify-between">
-        <h1 className="text-xl">Campus stores</h1>
-        <Link href="/" className="underline">Home</Link>
+    <main className={ui.page}>
+      <div className="flex flex-col gap-1">
+        <h1 className={ui.h1}>Campus stores</h1>
+        <p className={ui.muted}>Pick a store, choose quantities, pay with Paystack.</p>
       </div>
-      <Suspense fallback={<p>Loading…</p>}>
+      <Suspense fallback={<p className={ui.muted}>Loading stores…</p>}>
         <StoreList />
       </Suspense>
     </main>

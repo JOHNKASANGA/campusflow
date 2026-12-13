@@ -5,44 +5,55 @@ import { requireUser } from "@/lib/auth/session";
 import { getOrder } from "@/lib/orders/orders";
 import { formatNaira } from "@/lib/marketplace/money";
 import { isUuid } from "@/lib/ids";
+import { badge, ui } from "@/app/ui/styles";
 
-const STATUS_TEXT: Record<string, string> = {
-  pending: "Waiting for payment confirmation. Refresh in a moment.",
-  paid: "Paid. The vendor has been notified.",
-  fulfilled: "Delivered.",
-  cancelled: "Cancelled.",
-};
+const STATUS = {
+  pending: { label: "Awaiting payment", tone: "warn", note: "Waiting for Paystack to confirm. Refresh in a moment." },
+  paid: { label: "Paid", tone: "ok", note: "Payment confirmed." },
+  fulfilled: { label: "Delivered", tone: "ok", note: "This order has been delivered." },
+  cancelled: { label: "Cancelled", tone: "bad", note: "This order was cancelled." },
+} as const;
 
-// Paystack sends the customer back here after paying. The status changes to "paid" only when
-// Paystack's webhook confirms the payment (slice 7); the redirect alone proves nothing.
+// Paystack sends the customer back here. The status changes to "paid" only when Paystack's
+// webhook confirms the payment; the redirect alone proves nothing.
 async function OrderContent({ params }: { params: PageProps<"/orders/[id]">["params"] }) {
   const { id } = await params;
   const { supabase } = await requireUser();
   const order = isUuid(id) ? await getOrder(supabase, id) : null;
   if (!order) notFound();
+  const s = STATUS[order.status];
 
   return (
-    <>
-      <h1 className="text-xl">Order from {order.store_name}</h1>
-      <p>{STATUS_TEXT[order.status]}</p>
-      <ul className="flex flex-col gap-1">
+    <div className={`${ui.card} flex flex-col gap-4`}>
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <p className={ui.muted}>Order from</p>
+          <h1 className={ui.h1}>{order.store_name}</h1>
+        </div>
+        <span className={badge(s.tone)}>{s.label}</span>
+      </div>
+      <p className={ui.muted}>{s.note}</p>
+      <ul className="flex flex-col gap-2 border-t border-line pt-4">
         {order.items.map((i, n) => (
-          <li key={n} className="flex justify-between gap-2">
+          <li key={n} className="flex justify-between gap-4">
             <span>{i.qty} × {i.name}</span>
-            <span>{formatNaira(i.qty * i.unit_price_kobo)}</span>
+            <span className="num">{formatNaira(i.qty * i.unit_price_kobo)}</span>
           </li>
         ))}
       </ul>
-      <p className="font-medium">Total: {formatNaira(order.total_kobo)}</p>
-    </>
+      <div className="flex justify-between border-t border-line pt-4 text-lg font-semibold">
+        <span>Total</span>
+        <span className="num">{formatNaira(order.total_kobo)}</span>
+      </div>
+    </div>
   );
 }
 
 export default function OrderPage({ params }: PageProps<"/orders/[id]">) {
   return (
-    <main className="max-w-xl mx-auto p-6 flex flex-col gap-4">
-      <Link href="/store" className="underline">Back to stores</Link>
-      <Suspense fallback={<p>Loading…</p>}>
+    <main className={ui.page}>
+      <Link href="/store" className={`${ui.link} text-sm`}>← Back to stores</Link>
+      <Suspense fallback={<p className={ui.muted}>Loading order…</p>}>
         <OrderContent params={params} />
       </Suspense>
     </main>

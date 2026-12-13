@@ -40,8 +40,12 @@
 - 2026-12-13: Slice 7 (webhook) done — rounds: test-runner PASS r1; security PASS r1+r2; spec FAIL r1 (docs, rpc in route, silent COGS cap, missing-key 401) → fixed (migration 20261213152725, confirmPayment in lib, 500+log on missing key) → PASS r3. 98 tests. Proxy skips the webhook route.
 - 2026-12-13: User wants a better UI: dark modern, Paystack-like palette, all pages (overrides the default barebones preference for this project).
 
+- 2026-12-13: Slice 7b UI: design tokens in app/globals.css (@theme: bg #011b33, surface #0b2a47, accent #0ba4db, ok #3bb75e, warn #f5a524, bad #ff6b70, radius 8px), DM Sans (@fontsource-variable/dm-sans, user approved), shared app/ui/styles.ts + app/ui/nav.tsx; all pages restyled; store page gets +/- steppers and a sticky Pay bar (display-only total). Screenshots checked at 390px and 1280px.
+
+- 2026-12-13: Slice 7b (UI) done — test-runner PASS; spec FAIL r1 (copy overpromised, contrast, cost ₦0.00) → fixed → PASS r2. Themed 404 added.
+
 ## Current step
-Slice 7b (UI pass) — planning.
+Slice 8 (vendor dashboard) — planning.
 
 ## Open items
 - User (Supabase dashboard): Auth > URL Configuration — Site URL + Redirect URL <site>/auth/callback (localhost now, Vercel later); min password length 8; review rate limits.
