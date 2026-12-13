@@ -6,6 +6,7 @@ import { getOrder } from "@/lib/orders/orders";
 import { formatNaira } from "@/lib/marketplace/money";
 import { isUuid } from "@/lib/ids";
 import { badge, ui } from "@/app/ui/styles";
+import { whatsappChatLink } from "@/lib/marketplace/whatsapp";
 
 const STATUS = {
   pending: { label: "Awaiting payment", tone: "warn", note: "Waiting for Paystack to confirm. Refresh in a moment." },
@@ -22,6 +23,10 @@ async function OrderContent({ params }: { params: PageProps<"/orders/[id]">["par
   const order = isUuid(id) ? await getOrder(supabase, id) : null;
   if (!order) notFound();
   const s = STATUS[order.status];
+  const chat = whatsappChatLink(
+    order.store_whatsapp,
+    `Hi${order.store_name ? ` ${order.store_name}` : ""}, about my CampusFlow order ${order.id.slice(0, 8)} (${formatNaira(order.total_kobo)}).`,
+  );
 
   return (
     <div className={`${ui.card} flex flex-col gap-4`}>
@@ -45,6 +50,11 @@ async function OrderContent({ params }: { params: PageProps<"/orders/[id]">["par
         <span>Total</span>
         <span className="num">{formatNaira(order.total_kobo)}</span>
       </div>
+      {chat && (
+        <a href={chat} target="_blank" rel="noopener noreferrer" className={`${ui.buttonGhost} self-start`}>
+          Message the vendor on WhatsApp
+        </a>
+      )}
     </div>
   );
 }

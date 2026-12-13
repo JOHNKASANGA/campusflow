@@ -8,6 +8,7 @@ import { formatNaira } from "@/lib/marketplace/money";
 import { getLedgerSummary, listRecentExpenses, parsePeriod, PERIODS } from "@/lib/ledger/summary";
 import { listStoreOrders } from "@/lib/orders/vendor-orders";
 import { badge, ui } from "@/app/ui/styles";
+import { storeUrl, whatsappShareLink } from "@/lib/marketplace/whatsapp";
 import { StoreForm } from "./store-form";
 import { DeliveredButton, ExpenseForm } from "./dashboard-forms";
 
@@ -47,6 +48,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/vendor">[
       </>
     );
   }
+  const shareUrl = storeUrl(store.id);
 
   const period = parsePeriod((await searchParams).period);
   const [summary, orders, products, expenses] = await Promise.all([
@@ -65,9 +67,19 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/vendor">[
           <p className={ui.muted}>Signed in as {profile.full_name ?? "vendor"}</p>
           <h1 className={ui.h1}>{store.store_name}</h1>
         </div>
-        <div className="flex gap-2 text-sm">
+        <div className="flex flex-wrap gap-2 text-sm">
           <Link href="/vendor/products" className={ui.buttonGhost}>Products</Link>
           <Link href={`/store/${store.id}`} className={ui.buttonGhost}>View shop</Link>
+          {shareUrl && (
+            <a
+              href={whatsappShareLink(`Order from ${store.store_name} on CampusFlow: ${shareUrl}`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={ui.button}
+            >
+              Share on WhatsApp
+            </a>
+          )}
         </div>
       </div>
 

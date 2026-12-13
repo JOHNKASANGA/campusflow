@@ -12,11 +12,11 @@ Deadline: demo on Tue 2026-12-15. Each slice is end-to-end and testable alone.
 - [x] 7. Paystack webhook (adds server-only admin Supabase client): verify signature, check paid amount equals the stored order total (from create_order), mark paid, write sale movements + ledger sale/COGS, idempotent
 - [x] 7b. UI pass: dark modern theme (Paystack-like navy + blue/green accents), shared layout + nav, reusable components, all pages restyled
 - [x] 8. Vendor dashboard: sales, COGS, expenses (manual entry), profit, low stock
-- [ ] 9. WhatsApp click-to-chat links + deploy to Vercel (pre-deploy gate)
+- [x] 9. WhatsApp click-to-chat links + deploy to Vercel (pre-deploy gate)
 - [ ] 10. Stretch: pre-orders
 
 ## Follow-ups from audits
-- User (dashboard): Auth > Email min password length 8; review Auth rate limits; optional CAPTCHA before pilot.
+- User (dashboard): Auth > Email min password length 8; enable leaked-password protection; review Auth rate limits; optional CAPTCHA before pilot. Vercel: add PAYSTACK_SECRET_KEY + SUPABASE_SECRET_KEY (Sensitive, Production). Paystack test webhook URL. Supabase Site URL + Redirect URL.
 - Before live Paystack (split payouts): vendors.paystack_subaccount is publicly readable AND writable by the vendor via direct API (table-level INSERT/UPDATE); restrict with column grants (saveStore upsert sends owner_id, so grant must include it or split insert/update); move to owner-only before live Paystack.
 - Tests to add: listStoreOrders + getLedgerSummary/listRecentExpenses query shape; validateExpense >₦10M / >200 chars / missing date; addExpense with no store; getMyStore (row / null / error), store name boundary 2 and 60 chars; products.ts toProduct (array/object/null cost); updateProduct cost-upsert failure; createProduct product-insert failure; price > ₦10M rejected; storefront error branches (store/products/listStores); getOrder (null/error/embed shapes); paystack non-JSON/timeout; parseCart 50-line cap.
 - Later migration: use char_length(btrim(...)) in store_name/full_name checks (whitespace-only names via direct API).
@@ -27,6 +27,10 @@ Deadline: demo on Tue 2026-12-15. Each slice is end-to-end and testable alone.
 - Payments hardening (post-demo): customer can cancel_pending_order then still pay (flagged needs_attention) — restrict or document.
 - Ledger hardening: vendor expense insert via direct API can set ref_order_id / created_at and far-off entry_date — add `ref_order_id is null` to the insert policy or column grants.
 - Before deploy: optional rate limit/cache on /api/health; add app/vendor/error.tsx and app/store/error.tsx for friendly DB-error pages.
+
+- Security headers in next.config.ts (X-Frame-Options DENY / frame-ancestors, nosniff, Referrer-Policy) — LOW, slice 9 audit.
+- Tests: getOrder vendors mapping (array/object/null); page hides chat link without valid number.
+- RULES bend: orders.getOrder embeds vendors(whatsapp_number) — acceptable, public column.
 
 ## User-reported issues (fix after development is finished — user's instruction)
 - 2026-12-13 Nav always shows "Log in" even when logged in (nav is static by design for prerendering; needs a session-aware nav part inside <Suspense> with Log out / Dashboard).

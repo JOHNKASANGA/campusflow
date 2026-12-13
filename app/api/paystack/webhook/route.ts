@@ -1,3 +1,4 @@
+import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { confirmPayment, parseChargeSuccess, verifyPaystackSignature } from "@/lib/orders/webhook";
 

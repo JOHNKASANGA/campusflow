@@ -50,8 +50,12 @@
 
 - 2026-12-13: Slice 8 done — test-runner PASS, security PASS, spec FAIL r1 (negative naira format, refunds text, log) → fixed → PASS r2. 113 tests.
 
+- 2026-12-13: Slice 9: lib/marketplace/whatsapp.ts (wa.me chat/share links, number format check); store page "Chat on WhatsApp", order page "Message the vendor", dashboard "Share on WhatsApp". Customer contact on orders moved to Feature backlog (user). README rewritten.
+- 2026-12-13 Slice 9 verifiers: test-runner PASS (121 tests, 0 audit vulns), security PASS, spec PASS; fixed: no relative link when site URL unset, empty store name greeting, server-only on webhook route.
+- 2026-12-13 Pre-deploy gate: git history secret scan clean; only .env.example tracked; .env.example lists all 5 vars the code reads; Vercel has the 3 public vars — PAYSTACK_SECRET_KEY and SUPABASE_SECRET_KEY NOT yet set (user action); Supabase security advisor: 5 WARN for intended SECURITY DEFINER fns (documented) + leaked-password protection disabled (user dashboard toggle); performance: 2 unused-index INFO (ignore). Production: Vercel HTTPS, Next production build, no CORS config; Next default error page (error.tsx pages still an open follow-up).
+
 ## Current step
-Slice 9 (WhatsApp links + pre-deploy gate) — planning.
+Development slices done (slice 10 pre-orders moved to Feature backlog). Next: fix pass — user-reported issues, follow-ups, backlog — on user's go.
 
 ## Open items
 - User (Supabase dashboard): Auth > URL Configuration — Site URL + Redirect URL <site>/auth/callback (localhost now, Vercel later); min password length 8; review rate limits.
