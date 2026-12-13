@@ -30,4 +30,9 @@ Deadline: demo on Tue 2026-12-15. Each slice is end-to-end and testable alone.
 
 ## User-reported issues (fix after development is finished — user's instruction)
 - 2026-12-13 Nav always shows "Log in" even when logged in (nav is static by design for prerendering; needs a session-aware nav part inside <Suspense> with Log out / Dashboard).
-- 2026-12-13 (found while building slice 8) Vendors can't see who ordered: no customer name/phone on vendor orders (profiles RLS is own-row only). Needs a vendor-scoped view or a contact snapshot on the order before real deliveries.
+
+## Feature backlog (after development — user's instruction)
+- Customer contact on orders: snapshot customer name + phone onto the order at create_order; vendor sees it with a "WhatsApp customer" link (vendors currently can't see who ordered).
+- Pre-orders (slice 10 stretch).
+- Group buy / collective purchasing (SPEC out of scope for MVP).
+- Paystack split payouts to vendor subaccounts (needs live Paystack + CAC).
