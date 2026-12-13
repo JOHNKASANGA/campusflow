@@ -33,7 +33,7 @@ Deadline: demo on Tue 2026-12-15. Each slice is end-to-end and testable alone.
 - RULES bend: orders.getOrder embeds vendors(whatsapp_number) — acceptable, public column.
 
 ## User-reported issues (fix after development is finished — user's instruction)
-- 2026-12-13 Nav always shows "Log in" even when logged in (nav is static by design for prerendering; needs a session-aware nav part inside <Suspense> with Log out / Dashboard).
+- [x] FIXED (F1) 2026-12-13 Nav always shows "Log in" even when logged in (nav is static by design for prerendering; needs a session-aware nav part inside <Suspense> with Log out / Dashboard).
 
 ## Feature backlog (after development — user's instruction)
 - Customer contact on orders: snapshot customer name + phone onto the order at create_order; vendor sees it with a "WhatsApp customer" link (vendors currently can't see who ordered).

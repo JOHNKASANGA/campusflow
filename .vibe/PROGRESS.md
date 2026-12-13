@@ -54,8 +54,10 @@
 - 2026-12-13 Slice 9 verifiers: test-runner PASS (119 tests, 0 audit vulns), security PASS, spec PASS; fixed: no relative link when site URL unset, empty store name greeting, server-only on webhook route.
 - 2026-12-13 Pre-deploy gate: git history secret scan clean; only .env.example tracked; .env.example lists all 5 vars the code reads; Vercel has the 3 public vars — PAYSTACK_SECRET_KEY and SUPABASE_SECRET_KEY NOT yet set (user action); Supabase security advisor: 5 WARN for intended SECURITY DEFINER fns (documented) + leaked-password protection disabled (user dashboard toggle); performance: 2 unused-index INFO (ignore). Production: Vercel HTTPS, Next production build, no CORS config; Next default error page (error.tsx pages still an open follow-up).
 
+- 2026-12-13 F1 (fix pass): session-aware nav via getViewer (fails to logged-out, rethrows Next internals, logs outages); duplicate Log out removed. Verifiers: tests PASS, security PASS, spec PASS (2nd round). 126 tests.
+
 ## Current step
-Development slices done (slice 10 pre-orders moved to Feature backlog). Next: fix pass — user-reported issues, follow-ups, backlog — on user's go.
+Fix pass — F2 DB hardening migration next.
 
 ## Open items
 - User (Supabase dashboard): Auth > URL Configuration — Site URL + Redirect URL <site>/auth/callback (localhost now, Vercel later); min password length 8; review rate limits.

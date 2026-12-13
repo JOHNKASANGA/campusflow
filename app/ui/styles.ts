@@ -14,6 +14,7 @@ export const ui = {
     "inline-flex items-center justify-center rounded-ui bg-accent px-4 py-2 font-semibold text-accent-ink hover:brightness-110 disabled:opacity-50",
   buttonGhost:
     "inline-flex items-center justify-center rounded-ui border border-line px-4 py-2 font-medium text-ink hover:border-accent disabled:opacity-50",
+  navButton: "rounded-ui border border-line px-3 py-1.5 hover:border-accent cursor-pointer",
   link: "text-accent hover:underline",
   error: "text-sm text-bad",
   success: "text-sm text-ok",

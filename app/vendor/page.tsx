@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { requireVendor } from "@/lib/auth/session";
-import { signOut } from "@/lib/auth/actions";
 import { getMyStore } from "@/lib/marketplace/stores";
 import { listMyProducts } from "@/lib/marketplace/products";
 import { formatNaira } from "@/lib/marketplace/money";
@@ -181,9 +180,6 @@ export default function VendorHome({ searchParams }: PageProps<"/vendor">) {
       <Suspense fallback={<p className={ui.muted}>Loading dashboard…</p>}>
         <Dashboard searchParams={searchParams} />
       </Suspense>
-      <form action={signOut}>
-        <button className={ui.buttonGhost}>Log out</button>
-      </form>
     </main>
   );
 }
