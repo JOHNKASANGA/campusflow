@@ -7,7 +7,7 @@ import { formatNaira } from "@/lib/marketplace/money";
 import { getLedgerSummary, listRecentExpenses, parsePeriod, PERIODS } from "@/lib/ledger/summary";
 import { listStoreOrders } from "@/lib/orders/vendor-orders";
 import { badge, ui } from "@/app/ui/styles";
-import { storeUrl, whatsappShareLink } from "@/lib/marketplace/whatsapp";
+import { storeUrl, whatsappChatLinkAnyFormat, whatsappShareLink } from "@/lib/marketplace/whatsapp";
 import { StoreForm } from "./store-form";
 import { DeliveredButton, ExpenseForm } from "./dashboard-forms";
 
@@ -110,6 +110,10 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/vendor">[
         <ul className="flex flex-col gap-3">
           {orders.map((o) => {
             const b = ORDER_BADGE[o.status];
+            const chat = whatsappChatLinkAnyFormat(
+              o.customer_phone,
+              `Hi${o.customer_name ? ` ${o.customer_name}` : ""}, this is ${store.store_name} about your CampusFlow order ${o.id.slice(0, 8)}.`,
+            );
             return (
               <li key={o.id} className={`${ui.card} flex flex-col gap-3`}>
                 <div className="flex items-start justify-between gap-3">
@@ -130,6 +134,22 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/vendor">[
                       : "Paid when stock had run out. Restock or contact the customer."}
                   </p>
                 )}
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                  <span>
+                    <span className="text-muted">Customer: </span>
+                    {o.customer_name ?? "—"}
+                  </span>
+                  {o.customer_phone && (
+                    <a href={`tel:${o.customer_phone}`} className={`${ui.link} num`}>
+                      {o.customer_phone}
+                    </a>
+                  )}
+                  {chat && (
+                    <a href={chat} target="_blank" rel="noopener noreferrer" className={ui.link}>
+                      WhatsApp customer
+                    </a>
+                  )}
+                </div>
                 {o.status === "paid" && <DeliveredButton orderId={o.id} />}
               </li>
             );

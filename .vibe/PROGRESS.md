@@ -62,8 +62,10 @@
 
 - 2026-12-13 F4 (fix pass): +33 tests (166 total) covering all PLAN 'Tests to add' items; mutation spot-checks all caught. Verifiers: tests PASS, security PASS, spec PASS (2nd round).
 
+- 2026-12-13 B1 (backlog): customer name + phone snapshot on orders (migrations order_customer_contact + _name_trim, applied and live-tested); dashboard Customer / tel / WhatsApp customer; checkout notice. Verifiers: tests PASS, security PASS, spec PASS (2nd round). 169 tests.
+
 ## Current step
-Fix pass done (F1–F4). Next: feature backlog, on the user's choice.
+Backlog: B1 done. Next on the user's choice: pre-orders, group buy (split payouts blocked on live Paystack + CAC).
 
 ## Open items
 - User (Supabase dashboard): Auth > URL Configuration — Site URL + Redirect URL <site>/auth/callback (localhost now, Vercel later); min password length 8; review rate limits.

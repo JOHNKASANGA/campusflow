@@ -33,11 +33,13 @@ Deadline: demo on Tue 2026-12-15. Each slice is end-to-end and testable alone.
 - [x] DONE (F4) Tests: getOrder vendors mapping (array/object/null); page hides chat link without valid number.
 - RULES bend: orders.getOrder embeds vendors(whatsapp_number) — acceptable, public column.
 
+- Privacy (B1 audit, LOW): contact is stored on pending/cancelled orders too and a vendor can read it via the API; consider moving contact to an owner-only table filled by confirm_payment, and clearing it on cancel / after N days (NDPA minimisation).
+
 ## User-reported issues (fix after development is finished — user's instruction)
 - [x] FIXED (F1) 2026-12-13 Nav always shows "Log in" even when logged in (nav is static by design for prerendering; needs a session-aware nav part inside <Suspense> with Log out / Dashboard).
 
 ## Feature backlog (after development — user's instruction)
-- Customer contact on orders: snapshot customer name + phone onto the order at create_order; vendor sees it with a "WhatsApp customer" link (vendors currently can't see who ordered).
+- [x] DONE (B1) 2026-12-13 Customer contact on orders: snapshot customer name + phone onto the order at create_order; vendor sees it with a "WhatsApp customer" link.
 - Pre-orders (slice 10 stretch).
 - Group buy / collective purchasing (SPEC out of scope for MVP).
 - Paystack split payouts to vendor subaccounts (needs live Paystack + CAC).

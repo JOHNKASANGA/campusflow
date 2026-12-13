@@ -68,6 +68,7 @@ export function CheckoutForm({ storeId, products }: { storeId: string; products:
             <span className="text-xs text-muted">{items} item{items === 1 ? "" : "s"}</span>
             <span className="num text-lg font-semibold">{formatNaira(total)}</span>
             {state.error && <span className={ui.error}>{state.error}</span>}
+            <span className="text-xs text-muted">Your name and phone go to this store for delivery.</span>
           </div>
           <button disabled={pending || items === 0} className={ui.button}>
             {pending ? "Starting payment…" : "Pay with Paystack"}

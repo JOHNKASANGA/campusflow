@@ -1,3 +1,5 @@
+import { normaliseNigerianMobile } from "./validate-store";
+
 // Free WhatsApp click-to-chat links (wa.me). No API, no cost: they open WhatsApp with a pre-filled message.
 // Numbers are stored as 234XXXXXXXXXX (see validate-store.ts), which is the format wa.me expects.
 
@@ -7,6 +9,11 @@ const WA_NUMBER_RE = /^234[789][01]\d{8}$/;
 export function whatsappChatLink(number: string | null | undefined, text: string): string | null {
   if (!number || !WA_NUMBER_RE.test(number)) return null;
   return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+}
+
+// Profile phones are stored as typed at signup (080…, +234…, 234…); wa.me needs 234XXXXXXXXXX.
+export function whatsappChatLinkAnyFormat(phone: string | null | undefined, text: string): string | null {
+  return phone ? whatsappChatLink(normaliseNigerianMobile(phone), text) : null;
 }
 
 // Opens WhatsApp's "send to…" picker with the text ready (for sharing to status or groups).

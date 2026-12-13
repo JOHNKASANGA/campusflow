@@ -33,6 +33,6 @@ Vercel. Supabase project `campusflow` (ref fzizffxjkiuifpoyyolh), org "Competiti
 - profiles: full_name*, phone*, role
 - vendors: store_name, whatsapp_number*, paystack_subaccount
 - products, inventory_movements
-- orders, order_items, paystack_reference
+- orders (customer_name*, customer_phone* — snapshot for delivery), order_items, paystack_reference
 - ledger_entries (vendor financials*)
 - Auth credentials are held by Supabase Auth, never in app tables.

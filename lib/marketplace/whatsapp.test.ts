@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { storeUrl, whatsappChatLink, whatsappShareLink } from "./whatsapp";
+import { storeUrl, whatsappChatLink, whatsappChatLinkAnyFormat, whatsappShareLink } from "./whatsapp";
 
 describe("whatsappChatLink", () => {
   it("builds a wa.me link with the message URL-encoded", () => {
@@ -44,5 +44,18 @@ describe("whatsappChatLink number boundaries", () => {
     expect(whatsappChatLink("23480123456789", "x")).toBeNull();
     expect(whatsappChatLink("+2348012345678", "x")).toBeNull();
     expect(whatsappChatLink("2346012345678", "x")).toBeNull();
+  });
+});
+
+describe("whatsappChatLinkAnyFormat", () => {
+  it("normalises 080…, +234… and 234… profile phones to wa.me's 234 format", () => {
+    for (const p of ["08031234567", "+2348031234567", "2348031234567", "0803 123 4567"]) {
+      expect(whatsappChatLinkAnyFormat(p, "hi")).toBe("https://wa.me/2348031234567?text=hi");
+    }
+  });
+
+  it("returns null for a missing or non-Nigerian-mobile phone", () => {
+    expect(whatsappChatLinkAnyFormat(null, "hi")).toBeNull();
+    expect(whatsappChatLinkAnyFormat("+14155550100", "hi")).toBeNull();
   });
 });

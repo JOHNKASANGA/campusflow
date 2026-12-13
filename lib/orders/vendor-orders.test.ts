@@ -58,4 +58,15 @@ describe("listStoreOrders", () => {
       "Could not load orders",
     );
   });
+
+  it("returns the customer's contact snapshot, and nulls for older orders without it", async () => {
+    const order = { id: "o1", status: "paid", total_kobo: 1, created_at: "x", needs_attention: false, order_items: [] };
+    const { client, calls } = fakeClient({
+      orders: { data: [{ ...order, customer_name: "Tolu A", customer_phone: "08031234567" }, { ...order, id: "o2" }] },
+    });
+    const [a, b] = await listStoreOrders(client, "v1");
+    expect([a.customer_name, a.customer_phone]).toEqual(["Tolu A", "08031234567"]);
+    expect([b.customer_name, b.customer_phone]).toEqual([null, null]);
+    expect(String(calls.orders.find((c) => c[0] === "select")?.[1])).toContain("customer_name, customer_phone");
+  });
 });
