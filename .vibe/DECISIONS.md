@@ -20,3 +20,5 @@
 - 2026-12-13 Hand-written validation (lib/auth/validate.ts) instead of zod: no new dependency.
 - 2026-12-13 Two-layer /vendor guard: proxy redirect + requireVendor in every page/action. Role is read from profiles, never from user_metadata/JWT.
 - 2026-12-13 lib/auth is a module.
+- 2026-12-13 WhatsApp numbers stored as 234XXXXXXXXXX (no +), the form wa.me links need; entered in local 080... form.
+- 2026-12-13 One store per vendor (vendors.owner_id unique); saveStore upserts on owner_id.

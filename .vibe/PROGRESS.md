@@ -11,8 +11,12 @@
 
 - 2026-12-13: Slice 2 (auth) done — 3 verify rounds; final: test-runner, security-auditor, spec-reviewer all PASS. 33 tests. Live: /vendor guard, callback failure path, generic login error, role=admin rejected.
 
+- 2026-12-13: Migration 20261213100908 applied: vendors insert/update require role='vendor'; CHECK constraints on profiles (name, phone) and vendors (store name, whatsapp 234XXXXXXXXXX). Live rolled-back test: customer store insert denied, vendor ok, spoof owner denied, bad whatsapp/bad signup fields rejected.
+
+- 2026-12-13: Slice 3 (vendor store setup) done — test-runner, security-auditor, spec-reviewer PASS round 1. 42 tests.
+
 ## Current step
-Slice 3 (vendor store setup) — planning.
+Slice 4 (products + restock + stock) — planning.
 
 ## Open items
 - User (Supabase dashboard): Auth > URL Configuration — Site URL + Redirect URL <site>/auth/callback (localhost now, Vercel later); min password length 8; review rate limits.
