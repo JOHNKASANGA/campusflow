@@ -132,6 +132,13 @@ describe("adjustStock", () => {
     await expect(adjustStock({}, form({ id: PID, qty: "-3" }))).rejects.toMatchObject({ to: `/vendor/products/${PID}` });
     expect(insert).toHaveBeenCalledWith({ product_id: PID, qty_change: -3, reason: "adjustment" });
   });
+
+  it("explains a database negative_stock refusal (stock changed after the check)", async () => {
+    getMyProduct.mockResolvedValue({ id: PID, stock: 3 });
+    insert.mockResolvedValueOnce({ error: { message: "negative_stock" } });
+    const r = await adjustStock({}, form({ id: PID, qty: "-3" }));
+    expect(r.error).toMatch(/Stock changed/);
+  });
 });
 
 describe("setProductActive", () => {

@@ -100,6 +100,8 @@ export async function adjustStock(_prev: ProductFormState, formData: FormData): 
   const { error } = await supabase
     .from("inventory_movements")
     .insert({ product_id: product.id, qty_change: qty, reason: "adjustment" });
+  // The DB trigger also refuses negative stock (catches a sale landing between the check and the insert).
+  if (error?.message === "negative_stock") return { error: "Stock changed and this would take it below zero. Reload and try again." };
   if (error) return { error: GENERIC };
   redirect(`/vendor/products/${product.id}`);
 }

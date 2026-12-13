@@ -42,7 +42,8 @@ const ORDER_ERRORS: Record<string, string> = {
   own_store: "You cannot buy from your own store.",
   store_not_found: "Store not found.",
   total_too_large: "This order is too large. Split it into smaller orders.",
-  too_many_pending: "You have 3 unpaid orders. Pay or wait 15 minutes before starting another.",
+  too_many_pending: "You have 3 unpaid orders. Pay one or wait 15 minutes before starting another.",
+  too_many_orders: "You have started 20 orders today. Try again tomorrow.",
 };
 
 export function orderErrorMessage(dbMessage: string | undefined): string {

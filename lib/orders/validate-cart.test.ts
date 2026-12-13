@@ -43,6 +43,7 @@ describe("orderErrorMessage", () => {
     expect(orderErrorMessage("insufficient_stock")).toMatch(/Not enough stock/);
     expect(orderErrorMessage("own_store")).toMatch(/own store/);
     expect(orderErrorMessage("too_many_pending")).toMatch(/3 unpaid orders/);
+    expect(orderErrorMessage("too_many_orders")).toMatch(/20 orders today/);
     expect(orderErrorMessage('relation "x" does not exist')).toBe("Could not create the order. Try again.");
     expect(orderErrorMessage(undefined)).toBe("Could not create the order. Try again.");
   });

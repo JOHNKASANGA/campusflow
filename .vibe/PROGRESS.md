@@ -56,8 +56,10 @@
 
 - 2026-12-13 F1 (fix pass): session-aware nav via getViewer (fails to logged-out, rethrows Next internals, logs outages); duplicate Log out removed. Verifiers: tests PASS, security PASS, spec PASS (2nd round). 126 tests.
 
+- 2026-12-13 F2 (fix pass): migrations fix_pass_db_hardening + _b applied; live rolled-back tests passed (grants, trigger owner/foreign, btrim, ledger window, checkout, 24h cap, upsert path). Verifiers: tests PASS, security PASS, spec PASS; LOWs fixed in _b. 127 tests.
+
 ## Current step
-Fix pass — F2 DB hardening migration next.
+Fix pass — F3 app hardening (security headers, webhook body limit, error pages) next.
 
 ## Open items
 - User (Supabase dashboard): Auth > URL Configuration — Site URL + Redirect URL <site>/auth/callback (localhost now, Vercel later); min password length 8; review rate limits.
