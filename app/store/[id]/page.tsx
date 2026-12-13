@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { getStorefront } from "@/lib/marketplace/storefront";
-import { formatNaira } from "@/lib/marketplace/money";
-import { isUuid } from "@/lib/marketplace/validate-product";
+import { isUuid } from "@/lib/ids";
+import { CheckoutForm } from "./checkout-form";
 
 async function StoreContent({ params }: { params: PageProps<"/store/[id]">["params"] }) {
   const { id } = await params;
@@ -14,16 +14,7 @@ async function StoreContent({ params }: { params: PageProps<"/store/[id]">["para
   return (
     <>
       <h1 className="text-xl">{store.store_name}</h1>
-      {store.products.length === 0 && <p>No products yet.</p>}
-      <ul className="flex flex-col gap-3">
-        {store.products.map((p) => (
-          <li key={p.id} className="border rounded p-3 flex justify-between gap-2 flex-wrap">
-            <span>{p.name}</span>
-            <span>{formatNaira(p.price_kobo)}</span>
-            <span className={p.stock > 0 ? "" : "text-red-700"}>{p.stock > 0 ? `${p.stock} in stock` : "Out of stock"}</span>
-          </li>
-        ))}
-      </ul>
+      {store.products.length === 0 ? <p>No products yet.</p> : <CheckoutForm storeId={store.id} products={store.products} />}
     </>
   );
 }

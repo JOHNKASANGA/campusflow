@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { requireVendor } from "@/lib/auth/session";
 import { getMyStore } from "@/lib/marketplace/stores";
 import { getMyProduct } from "@/lib/marketplace/products";
-import { isUuid } from "@/lib/marketplace/validate-product";
+import { isUuid } from "@/lib/ids";
 import { ActiveToggle, ProductForm, QtyForm } from "../forms";
 
 async function EditContent({ params }: { params: PageProps<"/vendor/products/[id]">["params"] }) {

@@ -29,3 +29,12 @@
 - 2026-12-13 Price must be 1..1,000,000,000 kobo (Paystack cannot charge ₦0).
 - 2026-12-13 Public stock via SECURITY DEFINER fn storefront_stock (returns only product_id+stock for active products); movements stay owner-only. Supabase advisor WARN for this fn is accepted.
 - 2026-12-13 Unknown store/product pages: notFound() inside Suspense streams a 404 page with noindex but HTTP 200 (Cache Components streaming, per Next docs). Accepted.
+- 2026-12-13 Orders are created only by the create_order DB function (prices from DB, row-locked stock check, pending reservation — 30 min, superseded: now 15 min). Avoids needing the Supabase secret key before the webhook.
+- 2026-12-13 One order = one store (orders.vendor_id). No persistent cart: quantities chosen on the store page.
+- 2026-12-13 Stock is deducted on confirmed payment (webhook), not at order creation; pending orders reserve stock for 30 min (superseded: 15 min, max 3 per customer).
+- 2026-12-13 Paystack key never shared in chat: user sets PAYSTACK_SECRET_KEY in Vercel. Paystack redirect URL must start with https://checkout.paystack.com/.
+- 2026-12-13 Max 3 unpaid orders per customer at a time; pending holds last 15 min (was 30). Remaining risk: many accounts acting together; mitigated by email confirmation + Supabase auth rate limits.
+- 2026-12-13 Checkout creates no order if PAYSTACK_SECRET_KEY is missing; if Paystack initialize fails, the order is cancelled via cancel_pending_order (customer's own pending orders only).
+- 2026-12-13 Exception to module boundary: read-only PostgREST embeds of display names (vendors.store_name, products.name) in lib/orders/getOrder are allowed. Writes across modules still go through DB functions.
+- 2026-12-13 Storefront stock does not subtract pending reservations (a customer may see "N in stock" then get "Not enough stock"). Accepted for pilot.
+- 2026-12-13 isUuid lives in lib/ids.ts (shared by all modules).

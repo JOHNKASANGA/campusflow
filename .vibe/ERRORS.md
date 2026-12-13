@@ -24,3 +24,9 @@ Format per entry:
 - Root cause: products is publicly readable for the storefront and RLS limits rows not columns; inventory_movements.qty_change only checked <> 0 and the view cast the sum to integer.
 - Fix: migration 20261213101746 — cost moved to owner-only product_costs; qty bounds ±100000; restock must be positive; stock view sums as bigint.
 - Lesson: any confidential field on a publicly readable table goes in a separate owner-only table; bound every numeric column in the DB, not just the app.
+
+## 2026-12-13 slice 6
+- Symptom: security audit — one account could hold every store's stock forever with unpaid pending orders; spec — failed Paystack starts left stock reserved.
+- Root cause: create_order had no per-customer limit; checkout created the order before checking the Paystack key and never released failed orders.
+- Fix: migration 20261213151812 — max 3 unpaid orders per customer, 15-min hold, malformed items → invalid_items, cancel_pending_order(); checkout checks the key first and cancels on Paystack failure.
+- Lesson: anything that reserves a shared resource needs a per-user cap, an expiry, and a release path on failure.

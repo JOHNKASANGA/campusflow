@@ -27,8 +27,15 @@
 
 - 2026-12-13: Slice 5 (storefront) done — test-runner, security-auditor, spec-reviewer PASS round 1. 69 tests.
 
+- 2026-12-13: Migrations 20261213110704 + 20261213110738: create_order(p_vendor_id, p_items) SECURITY DEFINER (authenticated only) — DB prices, row lock, stock minus 30-min pending reservations, totals ≤ ₦10M, ref cf_<uuid>; order_item_costs vendor-only; order_items.unit_cost_kobo dropped; client insert policies on orders/order_items dropped. Live rolled-back test: over-order/hidden/duplicate refused, price field ignored, last-item reservation blocks 2nd customer, own-store refused, customer sees 0 costs, vendor sees cost, direct insert denied, anon denied.
+- PAYSTACK_SECRET_KEY: user will set it in Vercel env at deploy (not shared in chat). Live Paystack call untested until then; checkout returns 'payment not set up' without it.
+
+- 2026-12-13: Slice 6 round 1: test-runner PASS; security FAIL (MED: unlimited pending orders) and spec FAIL (failed checkouts held stock, module-boundary embed, edited applied migration, '00' qty, duplicate uuid regex, no server logs). Fixed: migration 20261213151812 (3-pending cap, 15-min hold, cancel_pending_order, clean invalid_items); checkout checks key first, cancels on failure, logs; 110704 file restored to applied SQL; lib/ids.ts. Live rolled-back test: 4th pending refused, cancel works, other customer cannot cancel, malformed → invalid_items.
+
+- 2026-12-13: Slice 6 (checkout) done — round 2: test-runner, security-auditor, spec-reviewer PASS. 84 tests. Live: anon refused on create_order and cancel_pending_order.
+
 ## Current step
-Slice 6 (checkout) — planning.
+Slice 7 (payment webhook) — planning.
 
 ## Open items
 - User (Supabase dashboard): Auth > URL Configuration — Site URL + Redirect URL <site>/auth/callback (localhost now, Vercel later); min password length 8; review rate limits.

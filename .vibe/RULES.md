@@ -13,6 +13,7 @@
   - `app/store/` customer pages, `app/vendor/` vendor pages, `app/api/` route handlers
   - `lib/supabase/` Supabase clients (browser, server, admin)
   - `lib/<module>/` data functions per module: `auth`, `marketplace`, `orders`, `ledger`
+  - Writes that span modules or need atomicity (orders + items + costs) go in a SECURITY DEFINER DB function with search_path='' and execute granted only to the roles that need it.
   - Auth pages sit at the app root: `app/login`, `app/signup`, `app/auth/callback`.
   - Every protected page/action calls `requireUser`/`requireVendor` (lib/auth/session.ts); `proxy.ts` is only the first layer.
   - Cache Components is on: runtime data (cookies, searchParams, auth) must be read inside `<Suspense>`.
@@ -40,6 +41,7 @@
 - Pin dependency versions; run `npm audit`.
 
 ## Lessons (appended from ERRORS.md)
+- Anything that reserves a shared resource needs a per-user cap, an expiry, and a release path on failure.
 - Confidential fields never live on a publicly readable table; use a separate owner-only table (e.g. product_costs).
 - Bound every numeric column in the DB (CHECK), not just in app validation.
 - An RLS UPDATE policy limits rows, not columns. Use column-level GRANTs for fields users must not change (role, status, amounts).

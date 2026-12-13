@@ -1,4 +1,5 @@
 import { nairaToKobo } from "./money";
+export { isUuid } from "@/lib/ids";
 
 export type ProductInput = {
   name: string;
@@ -8,15 +9,10 @@ export type ProductInput = {
 };
 type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_QTY = 100_000;
 
 function str(v: unknown): string {
   return typeof v === "string" ? v.trim() : "";
-}
-
-export function isUuid(v: unknown): v is string {
-  return typeof v === "string" && UUID_RE.test(v);
 }
 
 // Selling price is required; cost price defaults to 0 (vendor may not know it yet).
