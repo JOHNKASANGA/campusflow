@@ -40,5 +40,7 @@
 - Pin dependency versions; run `npm audit`.
 
 ## Lessons (appended from ERRORS.md)
+- Confidential fields never live on a publicly readable table; use a separate owner-only table (e.g. product_costs).
+- Bound every numeric column in the DB (CHECK), not just in app validation.
 - An RLS UPDATE policy limits rows, not columns. Use column-level GRANTs for fields users must not change (role, status, amounts).
 - vitest hooks: use block bodies; a function returned from beforeEach runs as teardown.

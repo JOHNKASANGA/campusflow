@@ -22,3 +22,8 @@
 - 2026-12-13 lib/auth is a module.
 - 2026-12-13 WhatsApp numbers stored as 234XXXXXXXXXX (no +), the form wa.me links need; entered in local 080... form.
 - 2026-12-13 One store per vendor (vendors.owner_id unique); saveStore upserts on owner_id.
+- 2026-12-13 Products are never deleted, only hidden (active=false), so past orders keep their product link.
+- 2026-12-13 Naira↔kobo conversion only in lib/marketplace/money.ts, string/integer maths; max ₦10,000,000 per price.
+- 2026-12-13 Stock corrections below zero refused in the app (not yet enforced in DB; a race could still go negative — acceptable for pilot).
+- 2026-12-13 Cost price in owner-only product_costs table (1:1 with products); webhook will read it with the secret key for COGS.
+- 2026-12-13 Price must be 1..1,000,000,000 kobo (Paystack cannot charge ₦0).

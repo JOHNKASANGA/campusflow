@@ -18,3 +18,9 @@ Format per entry:
 - Root cause: `beforeEach(() => mock.mockReset())` returns the mock; vitest treats a returned function as a teardown hook and called the throwing mock after the test.
 - Fix: block body `beforeEach(() => { mock.mockReset(); })`.
 - Lesson: vitest hooks must not return a function unless it is a cleanup; use block bodies.
+
+## 2026-12-13 slice 4
+- Symptom: security audit — any visitor could read every vendor's cost_price_kobo via the REST API; a vendor could overflow the shared stock view with huge qty values.
+- Root cause: products is publicly readable for the storefront and RLS limits rows not columns; inventory_movements.qty_change only checked <> 0 and the view cast the sum to integer.
+- Fix: migration 20261213101746 — cost moved to owner-only product_costs; qty bounds ±100000; restock must be positive; stock view sums as bigint.
+- Lesson: any confidential field on a publicly readable table goes in a separate owner-only table; bound every numeric column in the DB, not just the app.

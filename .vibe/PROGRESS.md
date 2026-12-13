@@ -15,8 +15,14 @@
 
 - 2026-12-13: Slice 3 (vendor store setup) done — test-runner, security-auditor, spec-reviewer PASS round 1. 42 tests.
 
+- 2026-12-13: Migration 20261213101245 (product name/threshold checks). Live rolled-back test: own restock ok, other vendor's restock denied, client 'sale' movement denied, insert into other store denied, update of other vendor's product no-op, blank name rejected, stock view sums movements.
+
+- 2026-12-13: Slice 4 round 1: test-runner PASS; spec FAIL (setProductActive ignored errors; lowStock accepted 1e2) — fixed; security FAIL 2 MED (cost_price public; stock-view overflow via huge qty) — fixed by migration 20261213101746: product_costs owner-only table, qty bounds, restock>0, bigint stock view, price 1..1e9 kobo, no product delete, client movements can't set ref_order_id. Live rolled-back test confirms all. Advisor 0.
+
+- 2026-12-13: Slice 4 (products) done — 3 rounds; final test-runner, security-auditor, spec-reviewer PASS. Migration 20261213101922 bounds low_stock_threshold. 64 tests.
+
 ## Current step
-Slice 4 (products + restock + stock) — planning.
+Slice 5 (storefront) — planning.
 
 ## Open items
 - User (Supabase dashboard): Auth > URL Configuration — Site URL + Redirect URL <site>/auth/callback (localhost now, Vercel later); min password length 8; review rate limits.

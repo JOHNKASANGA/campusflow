@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { requireVendor } from "@/lib/auth/session";
 import { signOut } from "@/lib/auth/actions";
@@ -14,6 +15,7 @@ async function VendorContent() {
       <p>Logged in as {profile.full_name ?? "vendor"}.</p>
       <h2 className="text-lg">{store ? store.store_name : "Create your store"}</h2>
       <StoreForm store={store} />
+      {store && <Link href="/vendor/products" className="underline">Manage products and stock</Link>}
     </>
   );
 }
