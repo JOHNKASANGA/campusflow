@@ -5,9 +5,10 @@
 
 - 2026-12-13: Repo pushed to github.com/JOHNKASANGA/campusflow. Slice 1 implemented; spec-reviewer PASS, security-auditor PASS (round 2), test-runner PASS (round 2). Committed.
 
+- 2026-12-13: Migration 20261213095605 applied: authenticated has UPDATE on profiles (full_name, phone) only; role UPDATE = false; order insert blocks prefilled payment fields. Security advisor: 0 issues. Slice 1 ticked.
+
 ## Current step
-Slice 1 committed. Not ticked in PLAN until migration 20261213110000 is applied.
+Slice 2 (auth) — planning.
 
 ## Open items
-- Apply migration 20261213110000 (needs user to approve Supabase confirmation prompt), then verify `has_column_privilege('authenticated','public.profiles','role','UPDATE')` is false and re-run the security advisor. Blocks slice 2.
-- Live /api/health happy path not verifiable from the workspace (supabase.co blocked); verify on Vercel or after allowing the host.
+- Live /api/health happy path not verifiable from the workspace (supabase.co blocked); verify after user allows the host in claude.ai Settings > Capabilities, or on Vercel.

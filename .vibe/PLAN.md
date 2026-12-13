@@ -3,7 +3,7 @@
 Deadline: demo on Tue 2026-12-15. Each slice is end-to-end and testable alone.
 
 - [x] 0. Database schema (Phase 1 tables, RLS, signup trigger) — applied 2026-12-11
-- [ ] 1. Skeleton: env setup, Supabase clients (browser/server), test runner, `/api/health` checks DB reachable
+- [x] 1. Skeleton: env setup, Supabase clients (browser/server), test runner, `/api/health` checks DB reachable
 - [ ] 2. Auth: signup with role, login, logout, server-side guard on `/vendor/*`
 - [ ] 3. Vendor store setup: create/edit store (vendors row)
 - [ ] 4. Products: add/edit/deactivate products, restock (inventory movement), stock from `product_stock`
