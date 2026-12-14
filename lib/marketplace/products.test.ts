@@ -2,7 +2,16 @@ import { describe, expect, it } from "vitest";
 import { fakeClient } from "@/test/fake-supabase";
 import { getMyProduct, listMyProducts } from "./products";
 
-const base = { id: "p1", name: "Zobo", price_kobo: 50000, low_stock_threshold: 5, active: true };
+const base = {
+  id: "p1",
+  name: "Zobo",
+  price_kobo: 50000,
+  low_stock_threshold: 5,
+  active: true,
+  preorder: false,
+  preorder_limit: null,
+  ready_date: null,
+};
 
 describe("getMyProduct", () => {
   it("reads cost from an object embed and stock from the view", async () => {

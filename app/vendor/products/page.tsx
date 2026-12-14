@@ -38,8 +38,10 @@ async function ProductsContent() {
                   <span className="num text-lg font-semibold">{p.stock}</span>
                   {!p.active ? (
                     <span className={badge("neutral")}>Hidden</span>
-                  ) : p.stock <= 0 ? (
-                    <span className={badge("bad")}>Out</span>
+                  ) : p.stock < 0 ? (
+                    <span className={badge("warn")}>Owed {-p.stock}</span>
+                  ) : p.stock === 0 ? (
+                    <span className={badge(p.preorder ? "warn" : "bad")}>{p.preorder ? "Pre-order" : "Out"}</span>
                   ) : p.lowStock ? (
                     <span className={badge("warn")}>Low</span>
                   ) : (

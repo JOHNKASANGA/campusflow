@@ -27,7 +27,15 @@ export async function createProduct(_prev: ProductFormState, formData: FormData)
   const d = parsed.data;
   const { data, error } = await supabase
     .from("products")
-    .insert({ vendor_id: storeId, name: d.name, price_kobo: d.priceKobo, low_stock_threshold: d.lowStockThreshold })
+    .insert({
+      vendor_id: storeId,
+      name: d.name,
+      price_kobo: d.priceKobo,
+      low_stock_threshold: d.lowStockThreshold,
+      preorder: d.preorder,
+      preorder_limit: d.preorderLimit,
+      ready_date: d.readyDate,
+    })
     .select("id")
     .single();
   if (error || !data) return { error: GENERIC };
@@ -43,14 +51,22 @@ export async function createProduct(_prev: ProductFormState, formData: FormData)
 export async function updateProduct(_prev: ProductFormState, formData: FormData): Promise<ProductFormState> {
   const { supabase, storeId } = await vendorStore();
   const id = formData.get("id");
-  if (!isUuid(id) || !(await getMyProduct(supabase, storeId, id))) return { error: "Product not found." };
-  const parsed = validateProduct(Object.fromEntries(formData));
+  const existing = isUuid(id) ? await getMyProduct(supabase, storeId, id) : null;
+  if (!existing) return { error: "Product not found." };
+  const parsed = validateProduct(Object.fromEntries(formData), new Date(), existing.ready_date);
   if (!parsed.ok) return { error: parsed.error };
 
   const d = parsed.data;
   const { error } = await supabase
     .from("products")
-    .update({ name: d.name, price_kobo: d.priceKobo, low_stock_threshold: d.lowStockThreshold })
+    .update({
+      name: d.name,
+      price_kobo: d.priceKobo,
+      low_stock_threshold: d.lowStockThreshold,
+      preorder: d.preorder,
+      preorder_limit: d.preorderLimit,
+      ready_date: d.readyDate,
+    })
     .eq("id", id)
     .eq("vendor_id", storeId);
   if (error) return { error: GENERIC };
@@ -87,7 +103,8 @@ export async function restock(_prev: ProductFormState, formData: FormData): Prom
 }
 
 // Corrects a stock count (reason 'adjustment'), e.g. after spoilage or a recount.
-// Refused if it would take stock below zero.
+// A reduction is refused if it would take stock below zero (or while units are owed on
+// pre-order); an increase is always allowed and pays back owed units first.
 export async function adjustStock(_prev: ProductFormState, formData: FormData): Promise<ProductFormState> {
   const { supabase, storeId } = await vendorStore();
   const id = formData.get("id");
@@ -95,7 +112,10 @@ export async function adjustStock(_prev: ProductFormState, formData: FormData): 
   if (qty === null) return { error: "Enter a non-zero whole number, e.g. -2 or 3." };
   const product = isUuid(id) ? await getMyProduct(supabase, storeId, id) : null;
   if (!product) return { error: "Product not found." };
-  if (product.stock + qty < 0) return { error: `Stock is ${product.stock}; it cannot go below zero.` };
+  if (product.stock < 0 && qty < 0) {
+    return { error: `${-product.stock} units are owed. Restock instead of reducing stock.` };
+  }
+  if (qty < 0 && product.stock + qty < 0) return { error: `Stock is ${product.stock}; it cannot go below zero.` };
 
   const { error } = await supabase
     .from("inventory_movements")

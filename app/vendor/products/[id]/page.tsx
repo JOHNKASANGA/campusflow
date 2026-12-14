@@ -22,8 +22,14 @@ async function EditContent({ params }: { params: PageProps<"/vendor/products/[id
         <h1 className={ui.h1}>{product.name}</h1>
         <div className="flex flex-col items-end gap-1">
           <span className="num text-2xl font-semibold">{product.stock}</span>
-          <span className={badge(product.stock <= 0 ? "bad" : product.lowStock ? "warn" : "ok")}>
-            {product.stock <= 0 ? "Out of stock" : product.lowStock ? "Low stock" : "In stock"}
+          <span className={badge(product.stock < 0 ? "warn" : product.stock === 0 ? "bad" : product.lowStock ? "warn" : "ok")}>
+            {product.stock < 0
+              ? `Owed ${-product.stock}`
+              : product.stock === 0
+                ? "Out of stock"
+                : product.lowStock
+                  ? "Low stock"
+                  : "In stock"}
           </span>
         </div>
       </div>

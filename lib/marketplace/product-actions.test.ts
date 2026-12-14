@@ -62,6 +62,9 @@ describe("createProduct", () => {
       name: "Rice",
       price_kobo: 150000,
       low_stock_threshold: 5,
+      preorder: false,
+      preorder_limit: null,
+      ready_date: null,
     });
     expect(costInsert).toHaveBeenCalledWith({ product_id: PID, cost_price_kobo: 100000 });
   });
@@ -90,7 +93,14 @@ describe("updateProduct", () => {
     await expect(
       updateProduct({}, form({ id: PID, name: "Rice", price: "2000", costPrice: "1200" })),
     ).rejects.toMatchObject({ to: `/vendor/products/${PID}` });
-    expect(update).toHaveBeenCalledWith({ name: "Rice", price_kobo: 200000, low_stock_threshold: 5 });
+    expect(update).toHaveBeenCalledWith({
+      name: "Rice",
+      price_kobo: 200000,
+      low_stock_threshold: 5,
+      preorder: false,
+      preorder_limit: null,
+      ready_date: null,
+    });
     expect(costUpsert).toHaveBeenCalledWith({ product_id: PID, cost_price_kobo: 120000 }, { onConflict: "product_id" });
   });
 
@@ -170,5 +180,50 @@ describe("product write failures", () => {
     costUpsert.mockResolvedValue({ error: { message: "rls" } });
     const r = await updateProduct({}, form({ id: PID, name: "Rice", price: "2000", costPrice: "1200" }));
     expect(r.error).toBe("Could not save. Try again.");
+  });
+});
+
+describe("pre-order fields", () => {
+  it("createProduct saves pre-order settings from the form", async () => {
+    await expect(
+      createProduct({}, form({ name: "Cake", price: "5000", preorder: "on", preorderLimit: "12" })),
+    ).rejects.toMatchObject({ to: "/vendor/products" });
+    expect(productInsert.mock.calls[0][0]).toMatchObject({ preorder: true, preorder_limit: 12, ready_date: null });
+  });
+
+  it("updateProduct turning pre-orders off clears the limit and date", async () => {
+    getMyProduct.mockResolvedValue({ id: PID, stock: 0 });
+    await expect(
+      updateProduct({}, form({ id: PID, name: "Cake", price: "5000", preorderLimit: "12", readyDate: "2099-01-01" })),
+    ).rejects.toBeDefined();
+    expect(update.mock.calls[0][0]).toMatchObject({ preorder: false, preorder_limit: null, ready_date: null });
+  });
+});
+
+describe("pre-order edits and owed stock", () => {
+  it("updateProduct saves pre-orders switched on with a limit and date", async () => {
+    getMyProduct.mockResolvedValue({ id: PID, stock: 0, ready_date: null });
+    await expect(
+      updateProduct({}, form({ id: PID, name: "Cake", price: "5000", preorder: "on", preorderLimit: "8", readyDate: "2099-01-01" })),
+    ).resolves.toEqual({ error: "Ready date must be from today to a year ahead." });
+    await expect(
+      updateProduct({}, form({ id: PID, name: "Cake", price: "5000", preorder: "on", preorderLimit: "8" })),
+    ).rejects.toBeDefined();
+    expect(update.mock.calls[0][0]).toMatchObject({ preorder: true, preorder_limit: 8, ready_date: null });
+  });
+
+  it("adjustStock refuses to reduce stock while units are owed, without writing", async () => {
+    getMyProduct.mockResolvedValue({ id: PID, stock: -4 });
+    const r = await adjustStock({}, form({ id: PID, qty: "-1" }));
+    expect(r.error).toBe("4 units are owed. Restock instead of reducing stock.");
+    expect(insert).not.toHaveBeenCalled();
+  });
+});
+
+describe("adjustStock increases while owed", () => {
+  it("accepts a positive correction when stock is negative", async () => {
+    getMyProduct.mockResolvedValue({ id: PID, stock: -3 });
+    await expect(adjustStock({}, form({ id: PID, qty: "2" }))).rejects.toMatchObject({ to: `/vendor/products/${PID}` });
+    expect(insert).toHaveBeenCalledWith({ product_id: PID, qty_change: 2, reason: "adjustment" });
   });
 });

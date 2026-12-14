@@ -13,7 +13,7 @@ Deadline: demo on Tue 2026-12-15. Each slice is end-to-end and testable alone.
 - [x] 7b. UI pass: dark modern theme (Paystack-like navy + blue/green accents), shared layout + nav, reusable components, all pages restyled
 - [x] 8. Vendor dashboard: sales, COGS, expenses (manual entry), profit, low stock
 - [x] 9. WhatsApp click-to-chat links + deploy to Vercel (pre-deploy gate)
-- [ ] 10. Stretch: pre-orders
+- [x] 10. Pre-orders (B2, 2026-12-14)
 
 ## Follow-ups from audits
 - User (dashboard): Auth > Email min password length 8; enable leaked-password protection; review Auth rate limits; optional CAPTCHA before pilot. Vercel: add PAYSTACK_SECRET_KEY + SUPABASE_SECRET_KEY (Sensitive, Production). Paystack test webhook URL. Supabase Site URL + Redirect URL.
@@ -35,11 +35,13 @@ Deadline: demo on Tue 2026-12-15. Each slice is end-to-end and testable alone.
 
 - Privacy (B1 audit, LOW): contact is stored on pending/cancelled orders too and a vendor can read it via the API; consider moving contact to an owner-only table filled by confirm_payment, and clearing it on cancel / after N days (NDPA minimisation).
 
+- Pre-orders (B2 audit, LOW): customers pay in full with no enforced ready date or refund path — consider flagging overdue pre-orders (ready_date passed, stock still negative) to the vendor. Public storefront_stock reveals units owed (negative stock); clamp at 0 and return available from the DB if that matters. Pre-order logic in create_order/confirm_payment is covered by live rolled-back SQL tests only, not repeatable automated tests.
+
 ## User-reported issues (fix after development is finished — user's instruction)
 - [x] FIXED (F1) 2026-12-13 Nav always shows "Log in" even when logged in (nav is static by design for prerendering; needs a session-aware nav part inside <Suspense> with Log out / Dashboard).
 
 ## Feature backlog (after development — user's instruction)
 - [x] DONE (B1) 2026-12-13 Customer contact on orders: snapshot customer name + phone onto the order at create_order; vendor sees it with a "WhatsApp customer" link.
-- Pre-orders (slice 10 stretch).
+- [x] DONE (B2) 2026-12-14 Pre-orders.
 - Group buy / collective purchasing (SPEC out of scope for MVP).
 - Paystack split payouts to vendor subaccounts (needs live Paystack + CAC).

@@ -64,8 +64,10 @@
 
 - 2026-12-13 B1 (backlog): customer name + phone snapshot on orders (migrations order_customer_contact + _name_trim, applied and live-tested); dashboard Customer / tel / WhatsApp customer; checkout notice. Verifiers: tests PASS, security PASS, spec PASS (2nd round). 169 tests.
 
+- 2026-12-14 B2 (backlog): pre-orders — migrations preorders + preorder_bounds applied and live-tested (limit, payment not flagged within limit, owed stock, restock, anon storefront). Verifiers: tests PASS, security PASS, spec FAIL→fixed (positive correction while owed, part-pre-order note at checkout, labels, flag text, past dates hidden, docs). 184 tests.
+
 ## Current step
-Backlog: B1 done. Next on the user's choice: pre-orders, group buy (split payouts blocked on live Paystack + CAC).
+Backlog: B1, B2 done. Remaining: group buy (out of MVP scope), split payouts (blocked on live Paystack + CAC). Payments await the user's Vercel keys.
 
 ## Open items
 - User (Supabase dashboard): Auth > URL Configuration — Site URL + Redirect URL <site>/auth/callback (localhost now, Vercel later); min password length 8; review rate limits.

@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { checkout, type CheckoutState } from "@/lib/orders/checkout";
 import { formatNaira } from "@/lib/marketplace/money";
-import type { StorefrontProduct } from "@/lib/marketplace/storefront";
+import { formatDay, type StorefrontProduct } from "@/lib/marketplace/storefront";
 import { badge, ui } from "@/app/ui/styles";
 
 // Show "Only N left" at or below this many units (display only).
@@ -20,29 +20,38 @@ export function CheckoutForm({ storeId, products }: { storeId: string; products:
   const set = (id: string, max: number, n: number) => setQty((q) => ({ ...q, [id]: Math.max(0, Math.min(max, n)) }));
   const items = products.reduce((n, p) => n + (qty[p.id] ?? 0), 0);
   const total = products.reduce((sum, p) => sum + (qty[p.id] ?? 0) * p.price_kobo, 0);
-  const anyInStock = products.some((p) => p.stock > 0);
+  const anyInStock = products.some((p) => p.available > 0);
 
   return (
     <form action={action} className="flex flex-col gap-3">
       <input type="hidden" name="storeId" value={storeId} />
       <ul className="flex flex-col gap-3">
         {products.map((p) => {
-          const max = Math.min(p.stock, 1000);
+          const max = Math.min(p.available, 1000);
           const q = qty[p.id] ?? 0;
           return (
             <li key={p.id} className={`${ui.card} flex items-center justify-between gap-4`}>
               <div className="flex flex-col gap-1">
                 <span className="font-medium">{p.name}</span>
                 <span className="num text-sm text-muted">{formatNaira(p.price_kobo)}</span>
-                {p.stock === 0 ? (
+                {p.available === 0 ? (
                   <span className={badge("bad")}>Out of stock</span>
+                ) : p.stock <= 0 ? (
+                  <span className={badge("warn")}>
+                    Pre-order{p.ready_date ? ` · ready ${formatDay(p.ready_date)}` : ""}
+                  </span>
                 ) : p.stock <= FEW_LEFT ? (
                   <span className={badge("warn")}>Only {p.stock} left</span>
                 ) : (
                   <span className={badge("ok")}>In stock</span>
                 )}
+                {p.preorder && p.stock > 0 && q > p.stock && (
+                  <span className="text-xs text-muted">
+                    {q - p.stock} on pre-order{p.ready_date ? ` · ready ${formatDay(p.ready_date)}` : ""}
+                  </span>
+                )}
               </div>
-              {p.stock > 0 && (
+              {p.available > 0 && (
                 <div className="flex items-center gap-2">
                   <button type="button" aria-label={`Fewer ${p.name}`} className={step} disabled={q === 0} onClick={() => set(p.id, max, q - 1)}>−</button>
                   <input

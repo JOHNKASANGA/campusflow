@@ -1,7 +1,17 @@
+import { lagosDay } from "./validate-product";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type StoreSummary = { id: string; store_name: string };
-export type StorefrontProduct = { id: string; name: string; price_kobo: number; stock: number };
+export type StorefrontProduct = {
+  id: string;
+  name: string;
+  price_kobo: number;
+  preorder: boolean;
+  preorder_limit: number | null;
+  ready_date: string | null;
+  stock: number; // negative = units already owed on pre-order
+  available: number; // what a customer may order now: stock + pre-order allowance, never below 0
+};
 export type Storefront = {
   id: string;
   store_name: string;
@@ -41,14 +51,32 @@ export async function getStorefront(supabase: SupabaseClient, storeId: string): 
 
   const { data: rows, error: pErr } = await supabase
     .from("products")
-    .select("id, name, price_kobo")
+    .select("id, name, price_kobo, preorder, preorder_limit, ready_date")
     .eq("vendor_id", storeId)
     .eq("active", true)
     .order("name")
     .limit(500); // storefront_stock accepts at most 500 ids
   if (pErr) throw new Error("Could not load products");
 
-  const products = (rows ?? []) as Omit<StorefrontProduct, "stock">[];
+  const products = (rows ?? []) as Omit<StorefrontProduct, "stock" | "available">[];
   const stock = await storefrontStock(supabase, products.map((p) => p.id));
-  return { ...store, products: products.map((p) => ({ ...p, stock: stock.get(p.id) ?? 0 })) };
+  return {
+    ...store,
+    products: products.map((p) => {
+      const s = stock.get(p.id) ?? 0;
+      const readyDate = p.ready_date && p.ready_date >= lagosDay(new Date()) ? p.ready_date : null; // hide past dates
+      return { ...p, ready_date: readyDate, stock: s, available: availableToOrder(s, p.preorder, p.preorder_limit) };
+    }),
+  };
+}
+
+// Units a customer may order: stock plus the pre-order allowance when pre-orders are on.
+// (The database applies the same rule, minus units held by unpaid orders, at checkout.)
+export function availableToOrder(stock: number, preorder: boolean, limit: number | null): number {
+  return Math.max(0, stock + (preorder ? (limit ?? 0) : 0));
+}
+
+// "18 Dec" from a YYYY-MM-DD date.
+export function formatDay(isoDate: string): string {
+  return new Date(`${isoDate}T00:00:00Z`).toLocaleDateString("en-NG", { day: "numeric", month: "short", timeZone: "UTC" });
 }

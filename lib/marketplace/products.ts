@@ -7,11 +7,15 @@ export type Product = {
   cost_price_kobo: number;
   low_stock_threshold: number;
   active: boolean;
+  preorder: boolean;
+  preorder_limit: number | null;
+  ready_date: string | null;
 };
 export type ProductWithStock = Product & { stock: number; lowStock: boolean };
 
 // Cost lives in the owner-only product_costs table (embedded via its foreign key).
-const COLUMNS = "id, name, price_kobo, low_stock_threshold, active, product_costs(cost_price_kobo)";
+const COLUMNS =
+  "id, name, price_kobo, low_stock_threshold, active, preorder, preorder_limit, ready_date, product_costs(cost_price_kobo)";
 
 type ProductRow = Omit<Product, "cost_price_kobo"> & {
   product_costs: { cost_price_kobo: number } | { cost_price_kobo: number }[] | null;

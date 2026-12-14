@@ -131,7 +131,7 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/vendor">[
                   <p className="text-xs text-muted">
                     {o.status === "pending"
                       ? "A payment came in that doesn't match this order's total. Check Paystack before delivering."
-                      : "Paid when stock had run out. Restock or contact the customer."}
+                      : "Paid for more than your stock and pre-order limit. Restock or contact the customer."}
                   </p>
                 )}
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
@@ -164,7 +164,9 @@ async function Dashboard({ searchParams }: { searchParams: PageProps<"/vendor">[
             {lowStock.map((p) => (
               <li key={p.id} className="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0">
                 <Link href={`/vendor/products/${p.id}`} className="hover:text-accent">{p.name}</Link>
-                <span className={badge(p.stock <= 0 ? "bad" : "warn")}>{p.stock <= 0 ? "Out" : `${p.stock} left`}</span>
+                <span className={badge(p.stock === 0 && !p.preorder ? "bad" : "warn")}>
+                  {p.stock < 0 ? `Owed ${-p.stock}` : p.stock === 0 ? (p.preorder ? "Pre-order" : "Out") : `${p.stock} left`}
+                </span>
               </li>
             ))}
           </ul>
